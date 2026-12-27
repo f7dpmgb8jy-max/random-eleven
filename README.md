@@ -1,0 +1,29 @@
+# Random Eleven
+
+A football season simulator for phone and computer. You get a random squad and take it as far as you can, season after season. It is meant to be quite hard.
+
+**Play now: https://f7dpmgb8jy-max.github.io/random-eleven/**
+
+- 228 clubs in six countries: England, Spain, Italy, Germany, France and Sweden, with two divisions in each
+- Domestic cups, Champions League, Europa League and Conference League, with qualifying rounds
+- Buy, sell and loan players
+- In English, Spanish and Swedish
+
+The game runs in the browser. There is nothing to install and no account to create. It is saved in the browser you play in. Under **Club** you can create a save code and move your game to another device.
+
+## Get your own copy
+
+The whole game is one file, `index.html`.
+
+- **Play on your computer:** download `index.html` and double-click it.
+- **Host your own:** press **Fork** here on GitHub. In your copy, go to **Settings → Pages**, choose the `main` branch and save. After a minute or so you have your own link.
+
+## På svenska
+
+Random Eleven är ett fotbollsspel för mobil och dator. Du får ett slumpat lag och ska ta det så långt du kan, säsong efter säsong. Öppna länken ovan för att spela. Språket byter du till svenska i inställningarna.
+
+Vill du ha en egen version laddar du ner `index.html` och dubbelklickar på den. Vill du lägga ut den själv trycker du på **Fork**, går till **Settings → Pages** i din kopia, väljer grenen `main` och sparar.
+
+## About the content
+
+This is an unofficial hobby project. It has no connection to EA, UEFA, the leagues, the clubs or the players. Names of clubs, players and competitions belong to their owners. Player ratings are based on EA Sports FC 27, and the market values are the game's own estimates.
