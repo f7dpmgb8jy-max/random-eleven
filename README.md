@@ -28,3 +28,13 @@ Vill du ha en egen version laddar du ner `index.html` och dubbelklickar på den.
 ## About the content
 
 This is an unofficial hobby project. It has no connection to EA, UEFA, the leagues, the clubs or the players. Names of clubs, players and competitions belong to their owners. Player ratings are based on EA Sports FC 27, and the market values are the game's own estimates.
+
+## Sounds
+
+All sounds are real recordings from Freesound, free to use under Creative Commons 0:
+
+- Buttons: [Keyboard Key](https://freesound.org/s/867745/) by cb9382
+- Whistle: [Referee whistle blow, gymnasium](https://freesound.org/s/218318/) by SpliceSound
+- Penalty kick: [soccer ball kick 2 edit](https://freesound.org/s/816823/) by Luisa_Sanchez
+- Transfers: [coins 05](https://freesound.org/s/336571/) by Anthousai
+- Wins and trophies: [Millerntor Stadium Crowd Reaction Goal](https://freesound.org/s/829455/) by itmightgetloud
