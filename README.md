@@ -8,6 +8,9 @@ A football season simulator for phone and computer. You get a random squad and t
 - Domestic cups, Champions League, Europa League and Conference League, with qualifying rounds
 - Buy, sell and loan players, in the summer and in a window halfway through the season
 - Up to five loan players at once, if you can talk their clubs into it
+- Players improve or decline depending on their own season, the team's season, playing time and age
+- A budget that swings with your results, from big bonuses down to below zero
+- Pre-season friendlies, derbies and a trophy room
 - In English, Spanish and Swedish
 
 The game runs in the browser. There is nothing to install and no account to create. It is saved in the browser you play in. Under **Club** you can create a save code and move your game to another device.

@@ -260,6 +260,16 @@ tr.me .ar{color:#17170c}.pl.sel.bad .nb{background:var(--yel);color:#17170c}.car
 @media(prefers-reduced-motion:reduce){.sh.gl:before,.flash,.pkr b,.pl.pop{animation:none}}
 @media(max-width:480px){.bigt .ccs.sm2{grid-template-columns:repeat(3,minmax(0,1fr))}.bigt .li:not(.sq):not(.mr){column-gap:7px}.bigt .tb .q1{display:none}.bigt .pl .nb{font-size:14px}.bigt .li .nm{font-size:15px}}
 
+/* Version 9: troférummet, försäsongen och det som står på spel */
+.stk{margin-top:10px;border-top:1px solid var(--line)}.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pre .nd{align-items:flex-start;padding:11px 12px}.pre .nd b{font:800 21px/1.05 var(--disp);margin-bottom:3px}@media(max-width:560px){.pre{grid-template-columns:1fr;gap:8px}}
+.cab{border-radius:7px;padding:18px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 46px),#0a3f27;box-shadow:0 4px 0 rgba(0,0,0,.22)}.cab h2{font-size:clamp(32px,6vw,46px);font-weight:900}.cabn{font:800 23px/1 var(--disp);color:var(--yel)}
+.shv{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:30px 22px;margin-top:24px}
+.sf .cups{height:128px;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0 12px}.sf .cups svg{flex:0 1 92px;height:122px;min-width:0;filter:drop-shadow(0 3px 0 rgba(0,0,0,.28))}.sf .cups .d{align-self:center;font-size:30px;padding-left:8px;color:var(--yel)}
+.sf.emp .cups svg{filter:brightness(0);opacity:.26}.plk{height:15px;border-radius:2px;background:linear-gradient(#d79a59 0 38%,#8d5522 38%);box-shadow:0 7px 0 rgba(0,0,0,.24)}
+.plt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:15px}.plt h3{font-size:25px}.plt .d{font-size:34px;font-weight:900;color:var(--yel)}.emp .plt .d{color:#9cb8a8}
+.yrs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;font-size:14px}.yrs span{background:#d9b650;color:#2a1a05;border-radius:3px;padding:2px 8px;font-weight:700;font-variant-numeric:tabular-nums}.yrs span small{font-size:12.5px;font-weight:400}.yrs>small{font-size:14px;color:#bcd0c4}
+@media(max-width:560px){.cab{padding:15px}.shv{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}.sf .cups{height:98px;padding:0 4px}.sf .cups svg{height:94px}.plt h3{font-size:21px}.plt .d{font-size:28px}.sf .cups .d{font-size:22px;padding-left:4px}}
+
 </style>
 <div id="app"></div>
 <script>
@@ -10995,16 +11005,18 @@ const ENG = (() => {
   /* ---------- Betyg och värde ---------- */
   const r10 = o => clamp(Math.round((o - 45) / 4.6 * 10) / 10, 1, 10);
   const age = (p, G) => { const y = Math.floor(p.b / 100), m = p.b % 100; return G.y - y - (m > 8 ? 1 : 0); };
-  const AGEF = { 16: 1.5, 17: 1.5, 18: 1.48, 19: 1.44, 20: 1.38, 21: 1.32, 22: 1.26, 23: 1.19, 24: 1.13, 25: 1.08, 26: 1, 27: .95, 28: .86, 29: .73, 30: .59, 31: .46, 32: .34, 33: .24, 34: .16, 35: .11 };
+  const AGEF = { 16: 1.3, 17: 1.32, 18: 1.33, 19: 1.32, 20: 1.29, 21: 1.25, 22: 1.2, 23: 1.15, 24: 1.1, 25: 1.05, 26: 1, 27: .96, 28: .88, 29: .76, 30: .63, 31: .5, 32: .38, 33: .28, 34: .2, 35: .14 };
+  // Värde i £M för en 26-åring vid olika styrka (45 = betyg 1, 59 = 3, 68 = 5, 80 = 7,5). Mellan stegen räknas det ut mjukt
+  const VAL = [[45, .02], [50, .04], [55, .1], [60, .27], [65, .82], [70, 2.5], [75, 7.6], [80, 20], [85, 47], [90, 96], [95, 160]];
+  const val0 = o => { let i = 1; while (i < VAL.length - 1 && o > VAL[i][0]) i++; const [a, x] = VAL[i - 1], [b, y] = VAL[i]; return x * Math.pow(y / x, (o - a) / (b - a)); };
   function value(p, G) {
-    const x = p.o - 75; let a = age(p, G); if (p.pos === 'GK') a -= 3;
-    let v = Math.exp(2.38 + .212 * x - .0032 * x * x);
-    v *= a <= 16 ? 1.5 : a >= 36 ? .07 : AGEF[a];
-    if (a < 25) v *= 1 + clamp((p.pot - p.o - 3) * .035, -.12, .55);
+    let a = age(p, G); if (p.pos === 'GK') a -= 3;
+    let v = val0(p.o) * (a <= 16 ? 1.3 : a >= 36 ? .09 : AGEF[a]);
+    if (a < 25) v *= 1 + clamp((p.pot - p.o - 3) * .03, -.12, .5);
     v *= { GK: .52, CB: .95, LB: .9, RB: .9, CDM: .97, CM: 1, CAM: 1.05, ST: 1.12 }[p.pos] || 1.08;
     if (p.st.ap > 7) v *= clamp(1 + (p.st.rt / p.st.ap - 6.8) * .28, .82, 1.25);
     if (p.inj > 12) v *= .85;
-    return Math.max(.1, v < 1 ? Math.round(v * 20) / 20 : v < 10 ? Math.round(v * 10) / 10 : Math.round(v * 2) / 2);
+    return Math.max(.01, v < .2 ? Math.round(v * 100) / 100 : v < 1 ? Math.round(v * 20) / 20 : v < 10 ? Math.round(v * 10) / 10 : Math.round(v * 2) / 2);
   }
   const wage = p => 2 * Math.exp(.152 * (p.o - 75)); // £M per år
   /* ---------- Spelarfabrik ---------- */
@@ -11188,7 +11200,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     else { S.form = c.form; S.style = c.style; S.xi = bestXI(G, cid, c.form); const df = strengthC(G, cid) - strengthC(G, opp) + (home ? 1.7 : -1.7); S.ment = df > 4 ? 3 : df < -5 ? 1 : 2; }
     S.bench = pickBench(G, cid, S.xi); S.st0 = [...S.xi];
     for (const id of [...S.xi, ...S.bench]) if (id) S.f[id] = G.P[id].fit;
-    S.sf = S.user ? LIFT(G) : styleFit(G, S.xi, S.style); return S;
+    S.sf = S.user ? LIFT(G) + mind(G, opp) : styleFit(G, S.xi, S.style); return S;
   }
   let sc = {}; const strengthC = (G, c) => sc[c] ?? (sc[c] = strength(G, c)); let xc = {}; const bestC = (G, c) => xc[c] || (xc[c] = bestXI(G, c, G.C[c].form, 1).filter(Boolean)); const clearSC = c => { if (c) { delete sc[c]; delete xc[c]; } else { sc = {}; xc = {}; } };
   function mkMatch(G, h, a, o = {}) {
@@ -11328,12 +11340,12 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
   const DAY = (y, [m, d, o = 0]) => Math.round(Date.UTC(2026 + o, m - 1, d) / 864e5) + 7 * Math.round((y - 2026) * 365.25 / 7);
   // Cupernas omgångar: [namn, antal möten, datum…, neutral plan]
   const CUPS = {
-    EN: { id: 'FAC', n: 64, ven: 'Wembley', pr: [.5, 1, 2, 3, 5, 12], r: [['r3', 1, [[1, 9, 1]]], ['r4', 1, [[2, 13, 1]]], ['r5', 1, [[3, 6, 1]]], ['qf', 1, [[4, 3, 1]]], ['sf', 1, [[4, 24, 1]], 1], ['f', 1, [[5, 22, 1]], 1]] },
-    ES: { id: 'CDR', n: 32, ven: 'La Cartuja', pr: [.4, .8, 1.6, 3, 8], r: [['r32', 1, [[12, 16]]], ['r16', 1, [[1, 6, 1]]], ['qf', 1, [[1, 13, 1]]], ['sf', 2, [[2, 10, 1], [3, 3, 1]]], ['f', 1, [[4, 24, 1]], 1]] },
-    IT: { id: 'CI', n: 32, fix: 1, ven: 'Stadio Olimpico', pr: [.3, .7, 1.4, 2.6, 6], r: [['r32', 1, [[9, 2]]], ['r16', 1, [[12, 2]]], ['qf', 1, [[2, 10, 1]]], ['sf', 2, [[3, 3, 1], [4, 21, 1]]], ['f', 1, [[5, 19, 1]], 1]] },
-    DE: { id: 'DFB', n: 32, ven: 'Olympiastadion', pr: [.4, .8, 1.6, 3, 5], r: [['r32', 1, [[10, 28]]], ['r16', 1, [[12, 2]]], ['qf', 1, [[2, 3, 1]]], ['sf', 1, [[4, 21, 1]]], ['f', 1, [[5, 29, 1]], 1]] },
-    FR: { id: 'CDF', n: 32, ven: 'Stade de France', pr: [.15, .3, .6, 1.1, 2.4], r: [['r32', 1, [[1, 9, 1]]], ['r16', 1, [[2, 3, 1]]], ['qf', 1, [[3, 3, 1]]], ['sf', 1, [[4, 21, 1]]], ['f', 1, [[5, 15, 1]], 1]] },
-    SE: { id: 'SVC', n: 32, pr: [.02, .04, .08, .12, .25], r: [['r32', 1, [[2, 21]]], ['r16', 1, [[3, 7]]], ['qf', 1, [[3, 15]]], ['sf', 1, [[3, 22]]], ['f', 1, [[5, 14]]]] },
+    EN: { id: 'FAC', n: 64, ven: 'Wembley', pr: [.6, 1.5, 3, 6, 10, 20], r: [['r3', 1, [[1, 9, 1]]], ['r4', 1, [[2, 13, 1]]], ['r5', 1, [[3, 6, 1]]], ['qf', 1, [[4, 3, 1]]], ['sf', 1, [[4, 24, 1]], 1], ['f', 1, [[5, 22, 1]], 1]] },
+    ES: { id: 'CDR', n: 32, ven: 'La Cartuja', pr: [.5, 1.2, 2.6, 5, 12], r: [['r32', 1, [[12, 16]]], ['r16', 1, [[1, 6, 1]]], ['qf', 1, [[1, 13, 1]]], ['sf', 2, [[2, 10, 1], [3, 3, 1]]], ['f', 1, [[4, 24, 1]], 1]] },
+    IT: { id: 'CI', n: 32, fix: 1, ven: 'Stadio Olimpico', pr: [.4, 1.1, 2.4, 4.5, 10], r: [['r32', 1, [[9, 2]]], ['r16', 1, [[12, 2]]], ['qf', 1, [[2, 10, 1]]], ['sf', 2, [[3, 3, 1], [4, 21, 1]]], ['f', 1, [[5, 19, 1]], 1]] },
+    DE: { id: 'DFB', n: 32, ven: 'Olympiastadion', pr: [.5, 1.2, 2.6, 5, 9], r: [['r32', 1, [[10, 28]]], ['r16', 1, [[12, 2]]], ['qf', 1, [[2, 3, 1]]], ['sf', 1, [[4, 21, 1]]], ['f', 1, [[5, 29, 1]], 1]] },
+    FR: { id: 'CDF', n: 32, ven: 'Stade de France', pr: [.2, .5, 1.2, 2.4, 5], r: [['r32', 1, [[1, 9, 1]]], ['r16', 1, [[2, 3, 1]]], ['qf', 1, [[3, 3, 1]]], ['sf', 1, [[4, 21, 1]]], ['f', 1, [[5, 15, 1]], 1]] },
+    SE: { id: 'SVC', n: 32, pr: [.04, .09, .2, .4, .9], r: [['r32', 1, [[2, 21]]], ['r16', 1, [[3, 7]]], ['qf', 1, [[3, 15]]], ['sf', 1, [[3, 22]]], ['f', 1, [[5, 14]]]] },
   };
   const ESTG = [['Q', 1, 0, [8, 19]], ['Q', 2, 0, [8, 26]], ['L', 0, -1, [9, 9]], ['L', 1, 0, [10, 14]], ['L', 2, 1, [10, 21]], ['L', 3, 2, [11, 4]], ['L', 4, 3, [11, 25]], ['L', 5, 4, [12, 9]], ['L', -1, 5, [12, 16]], ['L', 6, -1, [1, 20, 1]], ['L', 7, -1, [1, 27, 1]], ['PO', 1, 0, [2, 17, 1]], ['PO', 2, 0, [2, 24, 1]], ['R16', 1, 0, [3, 10, 1]], ['R16', 2, 0, [3, 17, 1]], ['QF', 1, 0, [4, 7, 1]], ['QF', 2, 0, [4, 14, 1]], ['SF', 1, 0, [4, 28, 1]], ['SF', 2, 0, [5, 5, 1]], ['F', 0, 0, [6, 5, 1]], ['Q2', 1, 0, [7, 22]], ['Q2', 2, 0, [7, 29]], ['Q3', 1, 0, [8, 5]], ['Q3', 2, 0, [8, 12]]]; // nya rader sist: sparningar minns radens nummer
   const EFIN = { 2026: { CL: 'Metropolitano, Madrid', EL: 'Waldstadion, Frankfurt', ECL: 'Beşiktaş Stadium, Istanbul' }, 2027: { CL: 'Allianz Arena, München', EL: 'Arena Națională, București' } };
@@ -11361,7 +11373,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
   /* ---------- Säsong ---------- */
   function startSeason(G) {
     setDiv(G); G.L = {}; for (const cc of PLAY) for (const t of [1, 2]) G.L[cc + t] = { fx: mkFx(div(G, t, cc)), md: 0 };
-    G.po = null; G.ml = []; G.phase = 'season'; G.warn = 0; for (const p of Object.values(G.P)) { p.st = newStats(); p.form = []; p.yc = 0; p.sus = 0; p.fit = 100; p.mor = clamp(p.mor, 55, 78); p.inj = Math.max(0, p.inj - 9); p.up = 0; }
+    G.po = null; G.pre = null; G.ml = []; G.phase = 'season'; G.warn = 0; for (const p of Object.values(G.P)) { p.st = newStats(); p.form = []; p.yc = 0; p.sus = 0; p.fit = 100; p.mor = clamp(clamp(p.mor, 55, 78) + (p.c === G.u ? (G.mt || 0) * 1.4 : 0), 45, 86); p.inj = Math.max(0, p.inj - 9); p.up = 0; delete p.uw; }
     for (const c of Object.values(G.C)) c.sf = Math.round(gauss(0, 1.5) * 10) / 10; // säsongsform, gör snabbmatcherna mindre förutsägbara
     clearSC(); hp = null; G.rk = ranking(G); const rk = [...G.lg].sort((a, b) => strengthC(G, b) - strengthC(G, a)), n = rk.length, R = RULE[G.lk]; G.exp = rk.indexOf(G.u) + 1; const e = G.exp / n;
     G.goal = G.T[G.u] === 1 ? (G.exp <= 2 ? [2, 'g.title'] : G.exp <= Math.min(6, n * .32) ? [R.ecl, 'g.euro'] : e <= .56 ? [Math.round(n * .55), 'g.half'] : [R.safe, 'g.stay']) : (e <= .13 ? [2, 'g.up'] : e <= .42 ? [R.po, 'g.po'] : e <= .71 ? [Math.round(n * .58), 'g.mid'] : [R.safe, 'g.stay']);
@@ -11406,7 +11418,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
   function advance(G, M) { // spela nästa händelse; M = redan spelad egen match
     const e = G.ag[G.ai], N = next(G), ln = N.k === 'L' ? loans(G).map(p => [p, avail(p), p.st.ap]) : null, od = M && M.od || odds(G, N.h, N.a, N.neu), X = play(G, e, M, od); G.ai++; if (ln) loanCheck(G, ln);
     const R = { X, k: N.k, comp: N.comp, rd: N.rd, leg: N.leg, i: N.i, md: N.md, day: N.day, lk: G.lk, pos: N.k === 'L' ? G.pos[G.pos.length - 1] : 0, pp: N.k === 'L' ? G.pos[G.pos.length - 2] || G.pos[G.pos.length - 1] : 0 };
-    G.ml = G.ml || []; G.ml.push({ k: N.k, c: N.comp, rd: N.rd, leg: N.leg, i: N.md ?? N.i, h: X.h.c, a: X.a.c, s: [X.h.g, X.a.g], so: X.so ? [...X.so.s] : null, et: X.et ? 1 : 0, w: X.win, day: N.day, neu: N.neu ? 1 : 0 }); recMatch(G, X);
+    G.ml = G.ml || []; G.ml.push({ k: N.k, c: N.comp, rd: N.rd, leg: N.leg, i: N.md ?? N.i, h: X.h.c, a: X.a.c, s: [X.h.g, X.a.g], so: X.so ? [...X.so.s] : null, et: X.et ? 1 : 0, w: X.win, day: N.day, neu: N.neu ? 1 : 0 }); recMatch(G, X); habits(G, X);
     if (G.conf <= 0 && own(G).md >= own(G).fx.length * .31 && own(G).md < own(G).fx.length) sack(G, ['w.trust']); else roll(G); return R;
   }
   const MIDW = { SE: [[7, 8], [8, 11]] }, MID0 = [[1, 2, 1], [2, 1, 1]]; // januari, men i Sverige mitt i sommaren
@@ -11502,10 +11514,11 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
 
   /* ---------- Europa ---------- */
   const EPZ = { CL: { p: 16, w: 1.8, d: .6, r8: 1.7, po: .9, r16: 9.5, qf: 10.8, sf: 13, f: 16, win: 5.6 }, EL: { p: 3.7, w: .39, d: .13, r8: .5, po: .26, r16: 1.5, qf: 2.2, sf: 3.6, f: 6, win: 5 }, ECL: { p: 2.7, w: .34, d: .11, r8: .34, po: .17, r16: .7, qf: 1.1, sf: 2.1, f: 3.4, win: 2.6 } };
+  const EUP = 1.2; // Europaspelet ger lite mer än grundsummorna
   const EB = { CL: 7, EL: 3, ECL: 1 }, KOS = ['PO', 'R16', 'QF', 'SF', 'F'];
   const inE = (G, u = G.u) => { for (const c of ['CL', 'EL', 'ECL']) if (G.E[c].T && G.E[c].T.includes(u)) return c; return null; };
   const ePt = (G, c, n) => { G.E.pt[c] = (G.E.pt[c] || 0) + n; };
-  const pay = (G, n) => { if (G.eu) G.eu.pr = Math.round((G.eu.pr + n) * 100) / 100; };
+  const pay = (G, n) => { if (G.eu) G.eu.pr = Math.round((G.eu.pr + n * EUP) * 100) / 100; };
   function euroInit(G) { const Q = G.EQ, mk = T => ({ T, fx: null, ko: {}, sc: {}, w: null }); G.E = { y: G.y, pt: {}, Q: Q.q || null, CL: mk(Q.CL), EL: mk(Q.EL), ECL: mk(Q.ECL) }; G.eu = null; if (Q.set) ['CL', 'EL', 'ECL'].forEach(c => eDraw(G, c, 1)); if (Q.ent) { G.E.K = { ent: Q.ent, R: {}, out: null }; for (const x of Q.ent) ePt(G, x[0], 0); kDraw(G, 'Q2'); } delete G.EQ; }
   /* Lottar ligafasen: färdigt spelschema, lagen blandas inom sin grupp så att landsmän inte möts */
   function eDraw(G, c, set) {
@@ -11514,7 +11527,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     const cost = () => { let s = 0; for (let i = 0; i < 36; i++) { const k = {}; for (const j of nb[i]) { const q = cc(j); if (q === cc(i)) s += 5; k[q] = (k[q] || 0) + 1; if (k[q] > 2) s += 2; } } return s; };
     let v = cost(); for (let t = 0; t < 2500 && v; t++) { const a = ri(0, 35), b = a - a % n + ri(0, n - 1);[p[a], p[b]] = [p[b], p[a]]; const w = cost(); if (w <= v || chance(.004)) v = w; else [p[a], p[b]] = [p[b], p[a]]; }
     X.fx = E.map(r => r.map(([a, b]) => [p[a], p[b], null, null])); for (const k of X.T) ePt(G, k, EB[c]);
-    if (X.T.includes(G.u)) { G.eu = { c, pr: EPZ[c].p + (G.eu ? G.eu.pr : 0), out: null }; news(G, ['n.edraw', ['cup.' + c], X.fx.length], 'ok'); }
+    if (X.T.includes(G.u)) { G.eu = { c, pr: r2(EPZ[c].p * EUP + (G.eu ? G.eu.pr : 0)), out: null, xr: [...X.T].sort((a, b) => strengthC(G, b) - strengthC(G, a)).indexOf(G.u) + 1 }; news(G, ['n.edraw', ['cup.' + c], X.fx.length], 'ok'); }
   }
   function eQual(G) { // efter kvalet: förlorare faller ett steg
     const Q = G.E.Q, E = G.E, w = c => Q[c].map(m => m[5]), l = c => Q[c].map(m => m[5] === m[0] ? m[1] : m[0]); E.CL.T = [...E.CL.T, ...w('CL')]; E.EL.T = [...E.EL.T, ...w('EL'), ...l('CL')]; E.ECL.T = [...E.ECL.T, ...w('ECL'), ...l('EL')]; E.Qd = Q; E.Q = null; ['CL', 'EL', 'ECL'].forEach(c => eDraw(G, c));
@@ -11574,19 +11587,19 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     const tg = u.sq.map(i => G.P[i]).sort((a, b) => b.st.g - a.st.g)[0], rc = recs(G); if (tg && tg.st.g && (!rc.gs || tg.st.g > rc.gs[0])) rc.gs = [tg.st.g, tg.n, u.n, G.y, cc];
     const wg = u.sq.reduce((s, i) => s + wage(G.P[i]) * (G.P[i].ln ? G.P[i].ln.w * (G.P[i].ln.h ? .5 : 1) : 1), 0) + lent(G).reduce((s, p) => s + wage(p) * (1 - p.ln.w * (p.ln.h ? .5 : 1)), 0), K = G.cup, S = X.s, fx = x => X.tv < 5 ? r2(x) : r1(x);
     const f = { tv: X.tv, para: u.para && T === 2 ? r1([0, 38, 48][u.para] * (cc === 'EN' ? 1 : cc === 'SE' ? .02 : .22)) : 0, prom: prom ? { EN: 60, ES: 20, IT: 18, DE: 20, FR: 8, SE: 1.2 }[cc] : 0, merit: fx(X.m * (n + 1 - pos)), gate: fx(u.cap * X.g), spons: fx(clamp((u.rep - S[0]) * S[1] + Math.max(0, u.rep - 80) * S[4], S[2], S[3])), euro: G.eu ? r1(G.eu.pr) : 0, cup: K ? K.pr : 0, wages: -fx(wg * X.w), run: -fx(X.r + u.cap * X.rc) };
-    if (T === 2 && u.para) u.para--; const net = Object.values(f).reduce((a, b) => a + b, 0), over = G.goal[0] - pos, bonus = (over > 0 ? Math.min(18, over * 1.6) : Math.max(-14, over * 1.6)) * X.b;
-    f.board = fx(bonus); f.old = fx(G.bud); const bud = Math.max(X.min, fx(net * .72 + bonus)) + G.bud; G.conf = clamp(G.conf + (over >= 0 ? 8 + over : over * (T === 1 ? 5 : 3) * 20 / n), 0, 100); if (pos === 1) { G.conf = 100; if (T === 1) G.tot.t++; } if (prom) { G.conf = 100; G.tot.p = (G.tot.p || 0) + 1; } if (G.eu && G.eu.win) G.conf = 100;
+    if (T === 2 && u.para) u.para--; const net = Object.values(f).reduce((a, b) => a + b, 0), over = G.goal[0] - pos; // grunden är en del av vinsten; bonusar och avdrag räknas helt och hållet
+    f.top = fx(topPrize(lk, pos)); f.board = fx(boardPay(lk, G.exp, pos, n)); f.miss = fx(cupCut(G, n)); f.due = -r2(G.due || 0); f.old = r2(G.bud); G.due = 0; const bud = Math.max(X.min * .7, fx(net * .4)) + f.top + f.board + f.miss + f.due + G.bud; G.conf = clamp(G.conf + (over >= 0 ? 8 + over : over * (T === 1 ? 5 : 3) * 20 / n), 0, 100); if (pos === 1) { G.conf = 100; if (T === 1) G.tot.t++; } if (prom) { G.conf = 100; G.tot.p = (G.tot.p || 0) + 1; } if (G.eu && G.eu.win) G.conf = 100;
     if (rel && T === 1 && !why) G.conf = 50; const fired = !!why || (rel && T === 2) || (!prom && G.conf < 12), C = CUPS[cc], cup = !K ? null : { id: K.id, w: K.w, me: K.w === G.u ? 'win' : K.out === null ? '' : C.r[K.out][0], pr: K.pr };
     const E = {}; for (const c of ['CL', 'EL', 'ECL']) { const s = Object.entries(G.E[c].sc).sort((a, b) => b[1] - a[1])[0], p = s && G.P[s[0]]; E[c] = { w: G.E[c].w, top: p ? { n: p.n, c: p.c, v: s[1] } : null }; } const nq = (G.EQ.CL.includes(G.u) && 'CL') || (G.EQ.EL.includes(G.u) && 'EL') || (G.EQ.ECL.includes(G.u) && 'ECL') || '', qq = (G.EQ.ent.find(e => e[0] === G.u) || [])[1];
     G.sum = { y: G.y, t: T, lk, cc, cup, E, eu: G.eu && { c: G.eu.c, pos: G.eu.pos, out: G.eu.out, win: G.eu.win, pr: G.eu.pr }, nq, qq, po: { w: W[cc].f, me: G.po.rd.some(r => r.some(m => has(m, G.u))) }, pos, row, goal: G.goal, exp: G.exp, champ: t[0].c, champPts: t[0].pts, W: Object.fromEntries(PLAY.map(k => [k, W[k]])), mv, prom, g: top('g'), a: top('a'), mine: mine && { id: mine.id, n: mine.n, r: mine.st.rt / mine.st.ap, g: mine.st.g, a: mine.st.a }, xi: xiOfSeason(G), fin: f, bud: r2(bud), rel, fired, why: why || (fired && rel ? ['w.rel', u.n, LG[lk].n] : fired ? ['w.goal'] : '') };
-    G.hist.push({ y: G.y, t: T, lk, c: u.n, cup: cup && cup.me, eu: G.eu ? [G.eu.c, G.eu.win ? 'win' : G.eu.out || ''] : (G.E.K && G.E.K.out) || null, pos, pts: row.pts, champ: G.C[W[cc].a[0]].n, top: `${G.sum.g[0].n} (${G.sum.g[0].v})` }); G.hist.length > 60 && G.hist.shift();
+    mental(G, G.sum); G.hist.push({ y: G.y, t: T, lk, c: u.n, ci: G.u, prom: prom ? 1 : 0, dc: G.cup ? G.cup.id : 0, cup: cup && cup.me, eu: G.eu ? [G.eu.c, G.eu.win ? 'win' : G.eu.out || ''] : (G.E.K && G.E.K.out) || null, pos, pts: row.pts, champ: G.C[W[cc].a[0]].n, top: `${G.sum.g[0].n} (${G.sum.g[0].v})` }); G.hist.length > 60 && G.hist.shift();
     const cp = ctryPts(G), sm = cp.reduce((s, x) => s + x.s, 0), sc = cp.reduce((s, x) => s + x.c, 0) / 5; for (const x of cp) G.co[x.cc] = Math.max(4, r1(x.c * .8 + (x.s * sc / (sm || 1) + COEF[x.cc] / 5) / 2)); for (const c of Object.values(G.C)) if (c.ec || G.E.pt[c.id]) c.ec = r1((c.ec || 0) * .8 + (G.E.pt[c.id] || 0) * .9);
     G.phase = 'summary';
     if (fired) { const a = W[cc].a, b = W[cc].b, pk = (l, x, y, k) => shuffle(l.slice(Math.floor(l.length * x), Math.ceil(l.length * y)).filter(c => c !== G.u && !BTEAM[c] && !PLAY.some(k => W[k].mv.up.includes(c) || W[k].mv.down2.includes(c)))).slice(0, k), ab = shuffle(PLAY.filter(k => k !== cc)).flatMap(k => pk(T === 1 ? W[k].a : W[k].b, .45, .9, 1)).filter(c => strengthC(G, c) < strengthC(G, G.u) + 2.5).slice(0, 1); G.offers = [...(T === 1 ? [...pk(a, .45, .85, 2), ...pk(b, .25, .8, 1)] : pk(b, .33, .84, 3)), ...ab]; }
   }
   const posIn = (G, c) => { const W = G.sum.W[G.C[c].cc], l = W && (G.T[c] === 1 ? W.a : W.b); return l ? l.indexOf(c) + 1 : 0; };
   function takeJob(G, c) {
-    delete G.C[G.u].tac; G.lt = 0; G.u = c; const u = G.C[c], S = G.sum, T = G.T[c], k = lkOf(G, c), n = LG[k].N, p = posIn(G, c), X = ECO[k]; u.tac = { form: bestForm(G, c), style: 'balanced', ment: 2, xi: [] }; G.conf = 60; hp = null;
+    delete G.C[G.u].tac; G.lt = 0; G.due = 0; G.hh = {}; G.mt = 0; G.u = c; const u = G.C[c], S = G.sum, T = G.T[c], k = lkOf(G, c), n = LG[k].N, p = posIn(G, c), X = ECO[k]; u.tac = { form: bestForm(G, c), style: 'balanced', ment: 2, xi: [] }; G.conf = 60; hp = null;
     S.goal = [Math.round(n * .65), '']; S.pos = p; S.jt = T; S.bud = r1(Math.max(X.min * 1.15, ({ EN1: 52, EN2: 17, SE1: 2.2, SE2: .5, FR1: 14, FR2: 3 }[k] || (T === 1 ? 24 : 5)) * (1 - p / n * .62) * rnd(.8, 1.1))); S.fired = S.rel = S.prom = false; G.job = 1; setDiv(G);
   }
 
@@ -11771,25 +11784,101 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
   }
 
 
+  /* ---------- Version 9: styrelsens pengar, spelarutveckling, vanor, derbyn och försäsong ---------- */
+
+  /* Hur bra var säsongen jämfört med vad som väntades? Ungefär -1 (mycket sämre) till 1,4 (mycket bättre) */
+  const gap = (exp, pos, n) => clamp((exp - pos) / (n * .28), -1, 1);
+  function seasonScore(G, S) { // S = säsongens sammanfattning för din klubb
+    let s = gap(S.exp, S.pos, own(G).fx[0].length * 2); if (S.pos === 1) s = Math.max(s, .8); if (S.prom) s = Math.max(s, .75); else if (S.pos <= S.goal[0]) s = Math.max(s + .1, .1);
+    if (S.cup) s += S.cup.me === 'win' ? .45 : S.cup.me === 'f' ? .2 : 0; if (S.eu) s += S.eu.win ? .6 : ['qf', 'sf', 'f'].includes(S.eu.out) ? .25 : 0;
+    return clamp(s, -1.1, 1.4);
+  }
+
+  /* Pengar för placeringen. b = ligans storlek (ECO). Bonusen växer fort, avdraget kommer först när det gick mycket sämre än tipset */
+  const slack = n => Math.max(4, Math.round(n * .28)), TOP3 = [30, 19, 12];
+  const topPrize = (lk, pos) => pos > 3 ? 0 : TOP3[pos - 1] * ECO[lk].b * (lk[2] === '1' ? 1 : .6);
+  function boardPay(lk, exp, pos, n) {
+    const o = exp - pos, b = ECO[lk].b; if (o > 0) return Math.min(60, o * 2.4 + o * o * .1) * b; if (exp > n * .45) return 0; const u = -o - slack(n); // lag som bara ska hålla sig kvar får aldrig avdrag
+    return u > 0 ? -Math.min(40, u * 4) * clamp(1.35 - exp / n, .3, 1.25) * b : 0;
+  }
+  function cupCut(G, n) { // avdrag för tidiga uttåg där laget borde ha gått längre
+    const b = ECO[G.lk].b, K = G.cup, E = G.eu; let v = 0;
+    if (K && K.out === 0 && G.T[G.u] === 1 && G.exp <= n * .5) v -= 2.5; if (E && E.out === 'l' && E.xr && E.xr <= 20) v -= { CL: 9, EL: 6, ECL: 4 }[E.c]; else if (!E && G.E.K && G.E.K.out && G.exp <= n * .4) v -= 3; return v * b;
+  }
+  // Det som står på spel i år, till styrelsens ruta
+  const stakes = G => { const n = own(G).fx[0].length * 2, x = G.exp + slack(n) + 1; return { top: [1, 2, 3].map(i => topPrize(G.lk, i)), red: x <= n && G.exp <= n * .45 ? x : 0, up: G.exp > 3 ? boardPay(G.lk, G.exp, Math.max(1, G.exp - 5), n) : 0 }; };
+
+  /* Back i budgeten när fönstret stänger: styrelsen säljer åt dig, till underpris */
+  function forceSale(G) {
+    const u = G.C[G.u]; for (let g = 0; g < 8 && G.bud < 0 && u.sq.length > 15; g++) {
+      const gk = u.sq.filter(i => G.P[i].pos === 'GK').length, need = -G.bud / .85, L = u.sq.map(i => G.P[i]).filter(p => !p.ln && (p.pos !== 'GK' || gk > 2)).map(p => [p, rn(value(p, G) * .8)]).sort((a, b) => a[1] - b[1]); if (!L.length) break;
+      const [p, v] = L.find(x => x[1] >= need) || L[L.length - 1], k = Object.keys(G.C).filter(c => c !== G.u && !BTEAM[c] && G.C[c].bud >= v && G.C[c].sq.length < 31 && G.C[c].rep > p.o - 7).sort((a, b) => Math.abs(G.C[a].rep - p.o) - Math.abs(G.C[b].rep - p.o))[0] || null;
+      G.bud = r2(G.bud + v * .85); G.win.sold += v; if (k) G.C[k].bud -= v; recDeal(G, 'sale', v, p.n, k ? G.C[k].n : ['w.abroad']); news(G, ['n.force', p.n, k ? G.C[k].n : ['w.abroad'], m$(v)], 'board'); move(G, p, k);
+    }
+    if (G.bud < 0) G.bud = 0;
+  }
+
+  /* ---------- Spelarutveckling ----------
+     Varje spelare jämförs med andra på samma plats i samma liga, med hänsyn till hur bra spelaren redan är.
+     d = lärande (potential och speltid) + egen säsong + lagets säsong - ålder + lite slump */
+  function devCtx(G, T0) {
+    const M = {}, ts = {}, W = G.sum.W; for (const c in G.C) { const k = G.C[c].cc + T0[c]; for (const i of G.C[c].sq) { const p = G.P[i]; if (p.st.ap < 10) continue; const q = k + GROUP[p.pos], m = M[q] = M[q] || [0, 0, 0, 0]; const r = p.st.rt / p.st.ap; m[0]++; m[1] += r; m[2] += r * r; m[3] += p.o; } }
+    for (const q in M) { const m = M[q], r = m[1] / m[0]; M[q] = [r, Math.max(.2, Math.sqrt(Math.max(0, m[2] / m[0] - r * r))), m[3] / m[0]]; }
+    for (const k in W) for (const l of [W[k].a, W[k].b]) if (l) { const e = [...l].sort((a, b) => G.C[b].rep - G.C[a].rep); l.forEach((c, i) => { ts[c] = gap(e.indexOf(c), i, l.length) + (i ? 0 : .3); }); }
+    ts[G.u] = G.job ? 0 : seasonScore(G, G.sum); return { M, ts, T0 };
+  }
+  const AGE_D = [.1, .2, .4, .65, .95, 1.3, 1.7]; // vad åldern kostar per år från 29
+  function develop(G, p, low, n, X) {
+    const a = age(p, G) - (p.pos === 'GK' ? 3 : 0), o0 = p.o, share = low ? (p.ln ? p.ln.pt : .5) : clamp((p.st.ap + (p.px || 0)) / n, 0, 1), w = clamp(share * 1.5, 0, 1), m = X.M[G.C[p.c].cc + X.T0[p.c] + GROUP[p.pos]], ts = X.ts[p.c] || 0;
+    const q = m && p.st.ap > 5 ? clamp((p.st.rt / p.st.ap - m[0] - (p.o - m[2]) * .025) / m[1], -2.2, 2.2) * p.st.ap / (p.st.ap + 6) * w : 0, room = Math.max(0, p.pot - p.o), top = clamp((95 - p.o) / 14, .5, 1); // ju bättre spelaren är, desto svårare att ta nästa steg
+    const learn = room * (a < 19 ? .26 : a > 28 ? 0 : .26 - (a - 18) * .024) * (.25 + .85 * share) * rnd(.6, 1.4) * clamp(1 + q * .3, .35, 1.6), self = q * .8 * (a < 22 ? 1.2 : a < 26 ? 1.1 : a < 30 ? 1 : a < 33 ? .95 : .8) * (q > 0 ? top : 1), team = ts * .85 * (.4 + .6 * w) * (ts > 0 ? top : 1);
+    const old = a < 29 ? 0 : a > 35 ? 2.1 + (a - 36) * .4 : AGE_D[a - 29], idle = !low && share < .12 && a > 19 ? .3 : 0, d = learn + self + team - old - idle - DRIFT + gauss(0, .5);
+    p.o = clamp(p.o + clamp(d, -4, 5), Math.min(48, o0), 95); if (a < 27) p.pot += clamp(q * 1.1 + ts * .4, -1, 2.4) * (a < 22 ? 1 : .6); p.pot = clamp(p.pot, p.o, 95); const k = p.o - o0;
+    p.s = p.s.map((v, i) => Math.round(clamp(v + k * (i === 0 && a > 28 ? 1.4 : 1), 20, 97))); p.up = Math.round((r10(p.o) - r10(o0)) * 10) / 10; delete p.px; delete p.uw;
+    if (p.up) { const R = p.up > 0 ? [[1, self], [2, team], [3, learn]] : [[4, -self], [5, -team], [6, old], [7, idle]]; R.sort((x, y) => y[1] - x[1]); p.uw = R[0][1] > .08 ? R[0][0] : 0; } // skälet som vägde tyngst
+  }
+  const DRIFT = -.05; // håller ligornas nivå jämn över många år
+
+  /* ---------- Vanor ---------- G.mt = lagets självförtroende från säsong till säsong, G.hh[klubb] = [vinster, oavgjorda, förluster, vana] */
+  const DERBY = 'ARS-TOT LIV-EVE LIV-MUN MCI-MUN NEW-SUN AVL-BIR WBA-WOL BHA-CRY SOU-POR SHU-SHW NFO-DER NOR-IPS BUR-BLB MIL-WHU LEE-MUN CHE-FUL BRE-QPR COV-LEI LEI-NFO CAR-SWA BRC-CAR BOL-WIG PNE-BPL HUD-BRD LUT-WAT PET-CAM CHA-MIL MID-SUN REA-OXF NTC-NFO AFW-MKD BOU-SOU esRMA-esBAR esRMA-esATM esBAR-esESP esBET-esSEV esATH-esRSO esVAL-esLEV esDEP-esCEL esOVI-esSPG esLPA-esTEN esGET-esLEG esMUR-esCTG esZAR-esHUE esBUR-esMIR esELC-esHER itINT-itMIL itINT-itJUV itROM-itLAZ itJUV-itTOR itGEN-itSAM itVER-itVIC itPAR-itREG itPAL-itCTN itBOL-itFIO itBRI-itLEC itMOD-itREG itATA-itUBR itNAP-itSLT itPES-itASC itPAD-itVEN itAVE-itBEN deBVB-deS04 deBVB-deFCB deKOE-deBMG deKOE-deB04 deHSV-deSVW deHSV-deSTP deBSC-deFCU deH96-deEBS deVFB-deKSC deVFB-deSCF deFCN-deSGF deFCK-deWAL deSGE-deD98 deSCM-deOSN deDSC-deSCM deRWE-deMSV deSGD-deFCM deBOC-deBVB frPSG-frOM frPSG-frPFC frOL-frASS frLIL-frLEN frREN-frNAN frNIC-frASM frMET-frNCY frMET-frSTR frCAE-frHAC frREI-frTRO frEAG-frREN frAJA-frDFC frSCO-frLAV seAIK-seDIF seAIK-seHAM seDIF-seHAM seIFK-seOIS seIFK-seGAI seIFK-seBKH seMFF-seHIF seMFF-seTRE seHIF-seLAN seHBK-seFFF seHBK-seVAR seKAL-seOST seDEG-seORE seIFE-seNRB'.split(' ').map(x => x.split('-'));
+  const derbys = (G, c = G.u) => DERBY.filter(d => d.includes(c)).map(d => d[0] === c ? d[1] : d[0]).filter(k => G.C[k]);
+  const habit = (G, c) => { const h = G.hh && G.hh[c]; return h ? h[3] : 0; };
+  // Vanorna märks knappt: som mest ungefär en halv poäng på hundragradig skala
+  const mind = (G, opp) => { const h = habit(G, opp), x = Math.max(0, Math.abs(h) - 2) * .07 * Math.sign(h); return clamp((G.mt || 0) * .05, -.25, .25) + clamp(x, -.28, .28); };
+  function habits(G, X) { // efter varje egen match
+    const us = X.h.c === G.u, o = us ? X.a.c : X.h.c, d = us ? X.h.g - X.a.g : X.a.g - X.h.g, H = G.hh = G.hh || {}, h = H[o] = H[o] || [0, 0, 0, 0]; h[d > 0 ? 0 : d ? 2 : 1]++;
+    h[3] = Math.round(clamp(h[3] * .93 + Math.sign(d) * (derbys(G).includes(o) ? 1.25 : 1), -6, 6) * 100) / 100;
+  }
+  const mental = (G, S) => { G.mt = Math.round(clamp((G.mt || 0) * .55 + seasonScore(G, S) * 2.8, -5, 5) * 10) / 10; };
+  function rivals(G) { // derbylag, eller laget du oftast förlorar mot
+    const H = G.hh || {}, l = derbys(G).map(c => ({ c, d: 1, h: H[c] || [0, 0, 0, 0] })), w = Object.keys(H).filter(c => G.C[c] && !l.some(x => x.c === c) && H[c][3] < -3).sort((a, b) => H[a][3] - H[b][3])[0]; if (w) l.push({ c: w, d: 0, h: H[w] }); return l;
+  }
+
+  /* ---------- Försäsong: tre träningsmatcher och en liten effekt ---------- */
+  const PRE = ['camp', 'tour', 'hard'], preOk = G => G.phase === 'season' && !G.pre && !(G.ml || []).length;
+  const tourPay = G => { const v = ECO[G.lk].b * 2.5; return v < 1 ? r2(v) : r1(v); };
+  function preseason(G, k) {
+    if (!preOk(G) || !PRE.includes(k)) return; const u = G.C[G.u], my = strengthC(G, G.u), d = c => strengthC(G, c) - my, all = Object.keys(G.C).filter(c => c !== G.u && !BTEAM[c]);
+    const pool = all.filter(k === 'camp' ? c => G.C[c].cc === u.cc && d(c) < -1 && d(c) > -12 : k === 'tour' ? c => G.C[c].cc !== u.cc && Math.abs(d(c)) < 7 : c => d(c) > 0 && d(c) < 6), l = shuffle(pool.length > 2 ? pool : all).slice(0, 3); let w = 0;
+    const r = l.map((c, i) => { const home = i !== 1 && k !== 'tour', h = home ? G.u : c, a = home ? c : G.u, g = quick(G, h, a, { dry: 1, neu: k === 'tour' }).g, x = home ? g[0] - g[1] : g[1] - g[0]; w += Math.sign(x); return [h, a, ...g]; });
+    const E = { camp: [7, 2, 100], tour: [2, 0, 88], hard: [4, w * 2.5, 96] }[k]; u.coh = clamp(u.coh + E[0], 20, 92); for (const i of u.sq) { const p = G.P[i]; p.mor = clamp(p.mor + E[1], 20, 100); p.fit = E[2]; }
+    G.pre = { k, r, m: k === 'tour' ? tourPay(G) : 0 }; if (G.pre.m) G.bud = r2(G.bud + G.pre.m);
+  }
+
+
   /* ---------- Sommar: utveckling, upp- och nedflyttning, fönster ---------- */
   const m$ = v => ({ m: v }); // belopp i texter, valutan väljs i gränssnittet
-  function develop(G, p, low, n) {
-    let a = age(p, G); const o0 = p.o, share = low ? (p.ln ? p.ln.pt : .5) : clamp((p.st.ap + (p.px || 0)) / n, 0, 1), rt = p.st.ap > 7 ? p.st.rt / p.st.ap - 6.8 : low ? 0 : -.1; if (p.pos === 'GK') a -= 3; let d;
-    if (a < 24) d = (p.pot - p.o) * rnd(.1, .34) * (.45 + .85 * share) + rt * 1; else if (a < 29) d = (p.pot - p.o) * rnd(.05, .25) + rt * 1.3 + gauss(0, .5); else if (a < 32) d = -rnd(0, 1.3) + rt * 1.1; else d = -rnd(.6, 2.6) - (a - 32) * .22 + rt * .8;
-    p.o = clamp(p.o + clamp(d, -4.5, 5), Math.min(48, o0), 94); p.pot = Math.min(94, Math.max(p.pot + (a < 24 ? rt * 1.2 : 0), p.o)); const k = p.o - o0;
-    p.s = p.s.map((v, i) => Math.round(clamp(v + k * (i === 0 && a > 28 ? 1.4 : 1), 20, 97))); p.up = Math.round((r10(p.o) - r10(o0)) * 10) / 10; delete p.px;
-  }
   const ybase = (G, c) => { const r = G.C[c].rep; return c === G.u && G.C[c].cc === 'EN' ? 62.5 : 62.5 + (r - 74) * (r < 74 ? .5 : .25); };
   function anchors(G) { // varje ligas ursprungliga nivåer, så att ligorna behåller sin karaktär över många år
     G.an = {}; for (const c of Object.keys(G.C)) if (G.C[c].rep) (G.an[lkOf(G, c)] = G.an[lkOf(G, c)] || []).push(Math.round(G.C[c].rep * 10) / 10); for (const k in G.an) G.an[k].sort((a, b) => b - a);
   }
   const budOf = (G, c) => { const r = G.C[c].rep; return Math.exp((r - 75) * .2) * 18 * rnd(.7, 1.3); };
   function openWindow(G) {
-    const S = G.sum, W = S.W, cc = G.C[G.u].cc, mv = W[cc].mv, T0 = { ...G.T }, relU = mv.down.includes(G.u); G.y++; if (!G.an) anchors(G);
+    const S = G.sum, W = S.W, cc = G.C[G.u].cc, mv = W[cc].mv, T0 = { ...G.T }, relU = mv.down.includes(G.u); G.y++; if (!G.an) anchors(G); const DX = devCtx(G, T0);
     const pull = (l, k) => { const an = G.an[k] || [], n = l.length; l.forEach((c, i) => { const t = k === 'EN1' ? 87.5 - i * .68 : k === 'EN2' ? 75.5 - i * .36 : an[Math.min(an.length - 1, Math.round(i * (an.length - 1) / Math.max(1, n - 1)))]; if (t) G.C[c].rep = G.C[c].rep * .72 + t * .28; }); };
     for (const k in W) { if (W[k].a) { pull(W[k].a, k + 1); pull(W[k].b, k + 2); const v = W[k].mv; v.down.forEach(c => { G.T[c] = 2; G.C[c].rep -= 1.2; G.C[c].para = 2; }); v.up.forEach(c => { G.T[c] = 1; G.C[c].para = 0; }); v.down2.forEach(c => { G.T[c] = 3; }); v.up2.forEach(c => { G.T[c] = 2; }); } else pull(W[k].o, k + 1); }
     const ret = [], lows = {}, ns = {}; for (const c in G.C) { const L = G.L[G.C[c].cc + T0[c]]; lows[c] = !L; ns[c] = L ? L.fx.length * .9 : 34; }
-    for (const p of Object.values(G.P)) { develop(G, p, lows[p.c], ns[p.c]); const a = age(p, G) - (p.pos === 'GK' ? 3 : 0); if (a >= 40 || (a >= 34 && chance((a - 33) * .2 + (p.o < G.C[p.c].rep - 7 ? .25 : 0)))) { ret.push(p); drop(G, p); } } loanHome(G);
+    for (const p of Object.values(G.P)) { develop(G, p, lows[p.c], ns[p.c], DX); const a = age(p, G) - (p.pos === 'GK' ? 3 : 0); if (a >= 40 || (a >= 34 && chance((a - 33) * .2 + (p.o < G.C[p.c].rep - 7 ? .25 : 0)))) { ret.push(p); drop(G, p); } } loanHome(G);
     for (const c of Object.values(G.C)) { if (c.id === G.u) continue; const base = ybase(G, c.id); for (let i = 0, n = c.sq.length < 27 ? 3 : 2; i < n; i++) youth(G, c.id, pick(['GK', 'LB', 'CB', 'CB', 'RB', 'CDM', 'CM', 'CM', 'CAM', 'LW', 'RW', 'ST', 'ST']), base); }
     setDiv(G); const u = G.C[G.u], yb = ybase(G, G.u), ya = [youth(G, G.u, pick(['CB', 'LB', 'RB', 'CDM', 'CM']), yb), youth(G, G.u, pick(['CM', 'CAM', 'LW', 'RW', 'ST']), yb)];
     for (const c of Object.values(G.C)) if (c.id !== G.u) {
@@ -11797,7 +11886,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
       c.bud = t === 1 ? (t0 === 1 ? rnd(.75, 1.25) * (120 - i * 4.6) * (c.rep > 82 ? 1.25 : 1) : rnd(45, 85)) : t === 2 ? (t0 === 1 ? rnd(26, 60) : t0 === 3 ? rnd(3, 8) : rnd(5, 15) + (24 - j) * .55) : t0 === 2 ? rnd(3, 7) : rnd(.8, 3.5);
     }
     G.bud = S.bud; u.coh = Math.max(30, u.coh - 8); clearSC(); hp = null; const hl = G.lk === 'EN1' ? 77 : G.lk === 'EN2' ? 72 : u.rep + 1, hot = u.sq.map(i => G.P[i]).filter(p => p.o >= hl).length;
-    const n = clamp(Math.round(gauss(1.5 + (S.goal[0] - S.pos) * .16 + Math.min(hot, 9) * .12 + (relU ? 1.2 : 0), 1.25)), 0, 5);
+    const n = clamp(Math.round(gauss(1.5 + (S.goal[0] - S.pos) * .16 + Math.min(hot, 9) * .12 + (relU ? 1.2 : 0), 1.25)) + (G.bud < 0 ? 2 : 0), 0, 5);
     G.win = { wk: 1, n, got: 0, bids: [], ask: {}, log: [], ret: ret.filter(p => p.c0 === G.u).map(p => p.n), ya: ya.map(p => p.id), mv: { up: mv.up, down: mv.down }, list: [], spent: 0, sold: 0 };
     G.phase = 'window'; G.news = []; news(G, ['n.up', mv.up.map(c => G.C[c].n).join(', '), LG[cc + 1].n], 'ok'); if (relU) news(G, ['n.relw', u.n, LG[cc + 2].n], 'board'); const q = euNext(G); if (q) news(G, [q[1] ? 'n.inq' : 'n.ine', ['cup.' + q[0]]], 'ok'); for (const x of G.lnh || []) news(G, x, x[0] === 'n.lback' ? 'ok' : 'board'); delete G.lnh; delete G.job; weekEvents(G);
   }
@@ -11810,7 +11899,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     if (a && a.tac && a.tac.pref) a.tac.pref = a.tac.pref.map(x => x === p.id ? null : x); if (mid(G) && lkOf(G, to) !== lkOf(G, p.c)) { p.px = (p.px || 0) + p.st.ap; p.st = newStats(); } // ny liga mitt i säsongen: ny rad i statistiken
     if (p.c === G.u) p.left = G.y; if ((G.watch || []).includes(p.id) && to !== G.u) news(G, ['n.watch', p.n, G.C[to].n], 'ok'); p.c = to; p.mor = 74; p.y = 0; G.C[to].sq.push(p.id); G.C[to].coh = clamp(G.C[to].coh - 4, 20, 100); clearSC(to);
   }
-  const rn = v => v < 1 ? Math.round(v * 20) / 20 : v < 5 ? Math.round(v * 10) / 10 : v < 30 ? Math.round(v * 2) / 2 : Math.round(v), low$ = .05;
+  const rn = v => v < .2 ? Math.round(v * 100) / 100 : v < 1 ? Math.round(v * 20) / 20 : v < 5 ? Math.round(v * 10) / 10 : v < 30 ? Math.round(v * 2) / 2 : Math.round(v), low$ = .01;
 
   /* Bud på dina spelare */
   function mkBid(G) {
@@ -11826,14 +11915,15 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     if (!buyers.length) return; const b = wpick(buyers, x => x.w);
     const max = Math.min(b.cap, v * b.pay * clamp(gauss(lst ? .93 : 1.13, .16), .7, 1.65) * (W.wk === winN(G) ? 1.08 : 1)), of = Math.max(low$, rn(max * rnd(.68, .87)));
     const am = clamp((b.rep - u.rep) * 6 + 45 + (p.mor < 50 ? 20 : 0) + gauss(0, 14) - (p.y ? 20 : 0) + (b.l - lu) * 14, 0, 100);
-    W.bids.push({ id: W.bids.length + 1, p: p.id, n: p.n, by: b.n, k: b.k || null, v, of, max, pat: rnd(2.4, 4.6), s: 'open', log: [[0, of, ['b.open', p.n, m$(of)]]], am, wk: W.wk }); W.got++;
+    W.bids.push({ id: W.bids.length + 1, p: p.id, n: p.n, by: b.n, k: b.k || null, v, of, max, pat: rnd(3.8, 6.2), s: 'open', log: [[0, of, ['b.open', p.n, m$(of)]]], am, wk: W.wk }); W.got++;
   }
   function bidAccept(G, b) {
     const u = G.C[G.u], p = G.P[b.p]; if (u.sq.length <= 14) return ['e.small'];
     if (p.pos === 'GK' && u.sq.filter(i => G.P[i].pos === 'GK').length < 2) return ['e.gk'];
     b.s = 'sold'; const net = r2(b.of * .85); G.bud = r2(G.bud + net); G.win.sold += b.of; if (b.k) G.C[b.k].bud -= b.of; b.log.push([1, b.of, ['b.sold', m$(net)]]);
-    G.win.log.unshift({ n: p.n, a: u.n, b: b.by, v: b.of, me: 1 }); recDeal(G, 'sale', b.of, p.n, b.by); move(G, p, b.k); G.win.list = G.win.list.filter(x => x !== b.p); return '';
+    G.win.log.unshift({ n: p.n, a: u.n, b: b.by, v: b.of, me: 1 }); recDeal(G, 'sale', b.of, p.n, b.by); if (starOf(G, p)) for (const i of u.sq) G.P[i].mor = clamp(G.P[i].mor - 4, 20, 100); move(G, p, b.k); G.win.list = G.win.list.filter(x => x !== b.p); return '';
   }
+  const starOf = (G, p) => G.C[G.u].sq.filter(i => G.P[i].o > p.o).length < 3; // säljer du en av de tre bästa sjunker humöret i laget
   function bidReject(G, b, quiet) {
     b.s = 'no'; const p = G.P[b.p]; if (!p) return; if (!quiet) b.log.push([1, null, ['b.no']]);
     if (b.am > 62) { p.mor = clamp(p.mor - rnd(16, 32), 5, 100); b.log.push([2, null, ['b.sad', p.n, b.by]]); }
@@ -11859,21 +11949,28 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
   let bi = {}; function bestIds(G, c) { const k = c + G.y + (mid(G) ? 'm' : '') + G.win.wk + ':' + G.C[c].sq.length; return bi[k] || (bi[k] = new Set(bestXI(G, c, G.C[c].form, 1))); }
   function deal(G, p) { // säljarens dolda läge, fast under hela fönstret
     const W = G.win; if (W.ask[p.id]) return W.ask[p.id]; const c = G.C[p.c], v = value(p, G), sq = c.sq.map(i => G.P[i]).sort((a, b) => b.o - a.o), rk = sq.indexOf(p), st = bestIds(G, p.c).has(p.id);
-    let m = rk < 3 ? 1.5 : st ? 1.24 : rk < 18 ? 1.02 : .88; if (age(p, G) < 23 && p.pot - p.o > 6) m += .18; if (rk < 3 && c.rep > 82) m += .45; m -= .1 * Math.max(0, lvOf(G, G.u) - lvOf(G, p.c)); if (p.mor < 45) m -= .12; if (GROUP[p.pos] === 'GK' && st) m += .1; m *= rnd(.94, 1.12);
-    const min = Math.max(low$, v * m); return W.ask[p.id] = { min, ask: rn(min * rnd(1.14, 1.36)), pat: rnd(2.6, 4.6), s: 'new', log: [], v };
+    let m = rk < 3 ? 1.32 : st ? 1.13 : rk < 18 ? .97 : .84; if (age(p, G) < 23 && p.pot - p.o > 6) m += .12; if (rk < 3 && c.rep > 82) m += .35; m -= .1 * Math.max(0, lvOf(G, G.u) - lvOf(G, p.c)); if (p.mor < 45) m -= .12; if (GROUP[p.pos] === 'GK' && st) m += .1; m *= rnd(.94, 1.12);
+    const min = Math.max(low$, v * m); return W.ask[p.id] = { min, ask: rn(min * rnd(1.12, 1.3)), pat: rnd(4, 6.4), s: 'new', log: [], v };
   }
   function buyOffer(G, p, of) {
     if (p.ln) return ['e.lno']; const d = deal(G, p), c = G.C[p.c], q = of / d.min; of = rn(of); if (G.C[G.u].sq.length >= 32) return ['e.full']; if (of > G.bud) return ['e.bud']; d.log.push([1, of, ['b.my', m$(of)]]);
-    const ok = x => { d.s = 'fee'; d.fee = x; const i = interest(G, p); d.bon = Math.max(.01, x < 1 ? r2(wage(p) * .5 * rnd(.9, 1.15)) : rn(wage(p) * (i > 65 ? .5 : i > 50 ? .9 : 1.5) * rnd(.9, 1.15))); d.log.push([0, x, ['b.fee', c.n, m$(x), p.n, m$(d.bon)]]); };
+    const ok = x => { d.s = 'fee'; d.fee = x; const i = interest(G, p); d.bon = signOn(G, p, x, i); d.spl = d.bon >= .02 && chance(i > 65 ? .6 : i > 50 ? .42 : .25) ? 1 : 0; d.bt = 0; d.log.push([0, x, ['b.fee', c.n, m$(x), p.n, m$(d.bon)]]); if (d.spl) d.log.push([0, null, ['b.spl', p.n]]); };
     if (of >= d.ask || (q >= 1 && chance(.45 + .55 * (of - d.min) / Math.max(.05, d.ask - d.min)))) { ok(of); return ''; }
     if (d.fin) { d.s = 'off'; d.log.push([0, null, ['b.stop', c.n]]); return ''; }
-    d.pat -= q >= 1 ? .8 : q >= .85 ? 1 : q >= .65 ? 1.6 : 2.7; const k = q >= 1 ? rnd(.4, .7) : q >= .85 ? rnd(.25, .5) : q >= .65 ? rnd(.05, .18) : -.06; d.ask = rn(Math.max(rn(d.ask - (d.ask - d.min) * k), of + (of < 1 ? .05 : .1)));
+    d.pat -= q >= 1 ? .8 : q >= .85 ? 1 : q >= .65 ? 1.6 : 2.7; const k = q >= 1 ? rnd(.3, .55) : q >= .85 ? rnd(.2, .42) : q >= .65 ? rnd(.05, .16) : -.06; d.ask = rn(Math.max(rn(d.ask - (d.ask - d.min) * k), of + (of < 1 ? .05 : .1)));
     if (d.pat <= 0) { if (q < .65) { d.s = 'off'; d.log.push([0, null, ['b.insult', c.n]]); return ''; } d.fin = 1; d.log.push([0, d.ask, ['b.final', m$(d.ask)]]); return ''; }
     d.s = 'neg'; d.log.push([0, d.ask, [q < .65 ? 'b.unser' : 'b.neg.' + ri(0, 2), m$(d.ask)]]); return '';
   }
-  function buyDone(G, p) {
-    const d = deal(G, p), u = G.C[G.u], tot = r2(d.fee + d.bon); if (tot > G.bud) return ['e.miss', m$(r2(tot - G.bud))]; if (u.sq.length >= 32) return ['e.full'];
-    const s = G.C[p.c]; G.bud = r2(G.bud - tot); s.bud += d.fee; G.win.spent += tot; G.win.log.unshift({ n: p.n, a: s.n, b: u.n, v: d.fee, me: 1 }); recDeal(G, 'buy', d.fee, p.n, s.n); d.s = 'done'; p.got = G.y; move(G, p, G.u); return '';
+  /* Sign-on: en bit av årslönen, mindre i små ligor och för spelare med lägre betyg, aldrig en stor del av priset */
+  function signOn(G, p, fee, i) { const w = wage(p) * (i > 65 ? .22 : i > 50 ? .36 : .55) * clamp((p.o - 48) / 30, .3, 1.1) * clamp(ECO[G.lk].w, .4, 1); return Math.max(.01, rn(Math.min(w, Math.max(fee, value(p, G)) * .14 + .01) * rnd(.88, 1.15))); }
+  function bonusTalk(G, p) { // pruta på sign-on, högst två gånger
+    const d = deal(G, p), i = interest(G, p); if (d.s !== 'fee' || d.bt > 1 || d.bon <= .01) return ['e.bno']; d.bt = (d.bt || 0) + 1; d.log.push([1, null, ['b.bask']]);
+    if (chance((i > 65 ? .7 : i > 50 ? .48 : .28) - (d.bt - 1) * .2)) { d.bon = Math.max(.01, rn(d.bon * rnd(.68, .86))); d.log.push([0, d.bon, ['b.byes', p.n, m$(d.bon)]]); return ''; }
+    if (i < 50 && d.bt > 1 && chance(.3)) { d.s = 'off'; d.log.push([0, null, ['b.bwalk', p.n]]); return ''; } d.bt = d.bt > 1 || chance(.4) ? 2 : 1; d.log.push([0, d.bon, ['b.bno', p.n, m$(d.bon)]]); return '';
+  }
+  function buyDone(G, p, later) { // later = sign-on betalas som extra lön och dras från nästa budget, tio procent dyrare
+    const d = deal(G, p), u = G.C[G.u], L = later && d.spl ? r2(d.bon * 1.1) : 0, tot = r2(d.fee + (L ? 0 : d.bon)); if (tot > G.bud) return ['e.miss', m$(r2(tot - G.bud))]; if (u.sq.length >= 32) return ['e.full'];
+    const s = G.C[p.c]; G.bud = r2(G.bud - tot); s.bud += d.fee; G.win.spent += tot; G.win.log.unshift({ n: p.n, a: s.n, b: u.n, v: d.fee, me: 1 }); recDeal(G, 'buy', d.fee, p.n, s.n); if (L) G.due = r2((G.due || 0) + L); d.s = 'done'; if (p.o > strengthC(G, G.u) + 2) for (const i of u.sq) G.P[i].mor = clamp(G.P[i].mor + 2, 20, 100); p.got = G.y; move(G, p, G.u); return '';
   }
 
   /* Övriga klubbars affärer */
@@ -11893,7 +11990,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     if (!best) return; const [p, pr] = best, from = G.C[p.c]; c.bud -= pr; from.bud += pr * .9; G.win.log.unshift({ n: p.n, a: from.n, b: c.n, v: pr }); move(G, p, cid); p.got = G.y;
   }
   function weekEvents(G) {
-    const W = G.win; for (const b of W.bids) if (b.ret === W.wk && b.s === 'no' && G.P[b.p] && G.P[b.p].c === G.u) { b.ret = 0; b.back = 1; b.max *= rnd(1.02, 1.14); b.of = rn(Math.min(b.max, b.of * rnd(1.06, 1.18))); b.s = 'open'; b.pat = rnd(1.5, 3); b.log.push([0, b.of, ['b.back', b.by, m$(b.of)]]); }
+    const W = G.win; for (const b of W.bids) if (b.ret === W.wk && b.s === 'no' && G.P[b.p] && G.P[b.p].c === G.u) { b.ret = 0; b.back = 1; b.max *= rnd(1.02, 1.14); b.of = rn(Math.min(b.max, b.of * rnd(1.06, 1.18))); b.s = 'open'; b.pat = rnd(2.2, 4); b.log.push([0, b.of, ['b.back', b.by, m$(b.of)]]); }
     const cap = Math.min(5, W.n + (W.list.length ? 1 : 0)), left = cap - W.got, end = winN(G); let k = W.wk === end ? left : 0; if (W.wk < end) for (let i = 0; i < left; i++) if (chance(.36)) k++; for (let i = 0; i < k; i++) mkBid(G);
     const X = mktIndex(G); for (const c of shuffle(Object.keys(G.C))) if (c !== G.u && chance((PLAY.includes(G.C[c].cc) ? [0, .42, .28, .12][G.T[c]] : .3) * (W.mid ? .45 : 1))) aiTrade(G, c, X);
     W.log.sort((a, b) => (b.me || 0) - (a.me || 0) || b.v - a.v); W.log.length = Math.min(W.log.length, 90);
@@ -11908,7 +12005,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     G.win = { mid: 1, wk: 1, n, got: 0, bids: [], ask: {}, log: [], ret: [], ya: [], list: [], spent: 0, sold: 0, add }; bi = {}; clearSC(); if (!G.hist.length) for (const c of Object.values(G.C)) if (c.id !== G.u && !c.bud) c.bud = budOf(G, c.id) * .35; G.phase = 'window'; news(G, ['n.mid'], 'ok'); weekEvents(G);
   }
   const minSquad = G => { const u = G.C[G.u], n = g => u.sq.filter(i => GROUP[G.P[i].pos] === g).length, yb = ybase(G, G.u); while (n('GK') < 2) youth(G, G.u, 'GK', yb); while (n('DEF') < 5) youth(G, G.u, 'CB', yb); while (u.sq.length < 18) youth(G, G.u, pick(['CM', 'ST', 'LW', 'RB']), yb); };
-  function closeMid(G) { minSquad(G); for (const c of Object.values(G.C)) if (c.id !== G.u) fill(G, c, c.rep - 9); clearSC(); hp = null; delete G.win; G.phase = 'season'; roll(G); }
+  function closeMid(G) { forceSale(G); minSquad(G); for (const c of Object.values(G.C)) if (c.id !== G.u) fill(G, c, c.rep - 9); clearSC(); hp = null; delete G.win; G.phase = 'season'; roll(G); }
   /* Var truppen är tunnast: sämsta startspelaren och antal spelare för varje plats i elvan */
   function needs(G) {
     const u = G.C[G.u], sl = FORMS[u.tac.form], xi = bestXI(G, G.u, u.tac.form, 1), my = strengthC(G, G.u), m = {};
@@ -11916,7 +12013,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     return Object.values(m).map(x => ({ ...x, v: my - x.o + (x.n <= x.k ? 4 : 0) })).sort((a, b) => b.v - a.v).filter((x, i) => !i || x.v >= 1.5).slice(0, 3);
   }
   function closeWindow(G) {
-    const u = G.C[G.u]; minSquad(G); clearSC(); for (const c of Object.values(G.C)) { if (c.id !== G.u) fill(G, c, c.rep - 9); if (c.sq.length) c.rep = c.rep * .8 + strengthC(G, c.id) * .2; }
+    const u = G.C[G.u]; forceSale(G); minSquad(G); clearSC(); for (const c of Object.values(G.C)) { if (c.id !== G.u) fill(G, c, c.rep - 9); if (c.sq.length) c.rep = c.rep * .8 + strengthC(G, c.id) * .2; }
     u.tac.form = bestForm(G, G.u); autoPick(G); delete G.win; startSeason(G);
   }
   function release(G, p) { const u = G.C[G.u]; if (p.ln) return ['e.lno']; if (u.sq.length <= 16) return ['e.small']; if (p.pos === 'GK' && u.sq.filter(i => G.P[i].pos === 'GK').length < 2) return ['e.gk']; drop(G, p); return ''; }
@@ -11961,7 +12058,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     delete o.zP; delete o.zN; o.P = P; clearSC(); hp = null; return o;
   }
 
-  return { CLUBS, CT, LG, RULE, CUPS, COEF, ESTG, EFIN, FIND, LOAN, loans, loanW, loanReq, loanMood, loanList, loanTalk, loanCan, loanAsk, loanOffer, loanDone, loanShare, lnA, mid, winN, needs, playShare, lent, outReq, outOk, outList, outTalk, outAsk, outDone, zones, qUp, qDown, kMe, ranking, QK, QR, EUC, eSt, EPZ, BTEAM, PLAY, EURO0, CNAT, GROUP, FORMS, FK, r10, age, value, wage, fitPos, newGame, drawSlot, finishDraft, autoPick, fixXI, bestXI, bestForm, strength, strengthC, clearSC, avail, formAvg, eff, mkMatch, mkNext, next, advance, step, sub, recalc, odds, parts, simMatch, quick, lead, rounds, table, tab, div, own, userFx, inE, ctryPts, has, takeJob, openWindow, euNext, bidAccept, bidReject, bidCounter, interest, deal, buyOffer, buyDone, nextWeek, release, migrate, dump, undump, rn, clamp, pick, lkOf, lvOf, posIn, DAY, PO, POSK, FORMSW: SW, allot, poStart, moves };
+  return { ECO, r2, stakes, boardPay, topPrize, slack, seasonScore, rivals, derbys, habit, mind, DERBY, PRE, preOk, preseason, tourPay, bonusTalk, forceSale, CLUBS, CT, LG, RULE, CUPS, COEF, ESTG, EFIN, FIND, LOAN, loans, loanW, loanReq, loanMood, loanList, loanTalk, loanCan, loanAsk, loanOffer, loanDone, loanShare, lnA, mid, winN, needs, playShare, lent, outReq, outOk, outList, outTalk, outAsk, outDone, zones, qUp, qDown, kMe, ranking, QK, QR, EUC, eSt, EPZ, BTEAM, PLAY, EURO0, CNAT, GROUP, FORMS, FK, r10, age, value, wage, fitPos, newGame, drawSlot, finishDraft, autoPick, fixXI, bestXI, bestForm, strength, strengthC, clearSC, avail, formAvg, eff, mkMatch, mkNext, next, advance, step, sub, recalc, odds, parts, simMatch, quick, lead, rounds, table, tab, div, own, userFx, inE, ctryPts, has, takeJob, openWindow, euNext, bidAccept, bidReject, bidCounter, interest, deal, buyOffer, buyDone, nextWeek, release, migrate, dump, undump, rn, clamp, pick, lkOf, lvOf, posIn, DAY, PO, POSK, FORMSW: SW, allot, poStart, moves };
 })();
 
 /* Alla texter: nyckel|English|Español|Svenska. {0} är ett argument, {0#en#flera} väljer efter antal. */
@@ -12759,6 +12856,69 @@ rc.gs|Most league goals in a season|Más goles de liga en una temporada|Flest li
 rc.buy|Most expensive signing|Fichaje más caro|Dyraste köp
 rc.sale|Biggest sale|Mayor venta|Dyraste försäljning
 rc.no|Records show up here once you have played.|Los récords aparecerán aquí cuando juegues.|Rekorden visas här när du har börjat spela.
+fin.top|League bonus for a top-three finish|Premio de la liga por el podio|Bonus från ligan för topp 3
+fin.miss|Out too early in the cups|Eliminado demasiado pronto|Ute för tidigt i cuperna
+fin.due|Sign-on fees from last season|Primas de la temporada pasada|Sign-on från förra säsongen
+su.debt|The budget is below zero. You have to sell players this summer.|El presupuesto está en negativo. Tienes que vender este verano.|Budgeten är på minus. Du måste sälja spelare i sommar.
+w.debt|You are {0} in the red|Estás {0} en números rojos|Du ligger {0} back
+w.debtd|Sell players before the window closes. If you are still in the red, the board sells for you, below market value.|Vende antes de que cierre el mercado. Si sigues en negativo, la directiva venderá por debajo de su valor.|Sälj spelare innan fönstret stänger. Ligger du fortfarande back då säljer styrelsen åt dig, under marknadsvärdet.
+w.devu|improved|mejoran|gick upp
+w.devd|declined|empeoran|gick ner
+w.dev0|unchanged|siguen igual|oförändrade
+w.u1|Great season|Gran temporada|Stark säsong
+w.u2|Lifted by the team|Impulsado por el equipo|Lyftes av lagets säsong
+w.u3|Growing with playing time|Crece con los minutos|Växer med speltid
+w.u4|Poor season|Mala temporada|Svag säsong
+w.u5|Dragged down by the team|Arrastrado por el equipo|Drogs ner av lagets säsong
+w.u6|Age is catching up|La edad pesa|Åldern tar ut sin rätt
+w.u7|Too little playing time|Muy pocos minutos|För lite speltid
+h.stk|What is at stake|Lo que está en juego|Det här står på spel
+h.stkp|{0} place, from the league|{0} puesto, de la liga|{0} plats, från ligan
+h.stku|{0} place, extra from the board|{0} puesto, extra de la directiva|{0} plats, extra från styrelsen
+h.stkr|From {0} place and down the board takes money back.|Desde el {0} puesto, la directiva recorta dinero.|Från {0} plats och nedåt drar styrelsen pengar.
+h.stk0|The board does not take money back for a poor finish this year.|Este año la directiva no recorta dinero por un mal puesto.|Styrelsen drar inga pengar för en dålig placering i år.
+h.derby|Derby|Derbi|Derby
+h.pre|Pre-season|Pretemporada|Försäsong
+h.pred|Three friendlies before the season. Pick one, or go straight to the first match.|Tres amistosos antes de la liga. Elige una opción o ve directo al primer partido.|Tre träningsmatcher före säsongen. Välj en sort, eller gå direkt till första matchen.
+h.pre_camp|Training camp|Concentración|Träningsläger
+h.pre_tour|Tour abroad|Gira internacional|Turné utomlands
+h.pre_hard|Tough tests|Rivales duros|Tufft motstånd
+h.pres_camp|Better teamwork|Mejor compenetración|Bättre samspel
+h.pres_tour|Brings in {0}, tired legs|Aporta {0}, piernas cansadas|Ger {0}, trötta ben
+h.pres_hard|Results change the mood|Los resultados afectan al ánimo|Resultaten påverkar humöret
+h.prer_camp|The players know each other better now.|Los jugadores ya se conocen mejor.|Spelarna känner varandra bättre nu.
+h.prer_tour|The tour brought in {0}. The players start a little tired.|La gira aportó {0}. Los jugadores empiezan algo cansados.|Turnén gav {0}. Spelarna börjar säsongen lite trötta.
+h.prer_hard|The matches gave a good idea of where you stand.|Los partidos muestran en qué punto estás.|Matcherna visade var ni står.
+s.mor|morale|moral|humör
+p.fee|Transfer fee|Traspaso|Övergångssumma
+p.son|Signing bonus|Prima de fichaje|Sign-on-bonus
+p.now|Pay now|Pagar ahora|Betala nu
+p.later|Spread it out|A plazos|Dela upp
+p.nowd|{0} comes out of this budget.|{0} salen de este presupuesto.|{0} dras från den här budgeten.
+p.laterd|{0} is paid as extra wages for the first three months and comes out of next season's budget. It costs 10% more.|{0} se pagan como sueldo extra los tres primeros meses y salen del próximo presupuesto. Cuesta un 10 % más.|{0} betalas som extra lön de första tre månaderna och dras från nästa års budget. Det kostar 10 % mer.
+p.low|Ask for a lower bonus|Pedir una prima menor|Be om lägre bonus
+b.spl|{0} can also take the bonus as extra wages for three months.|{0} también acepta la prima como sueldo extra durante tres meses.|{0} kan även få bonusen som extra lön i tre månader.
+b.bask|Could you accept a lower bonus?|¿Aceptarías una prima menor?|Kan du tänka dig en lägre bonus?
+b.byes|{0}: All right, {1} is enough.|{0}: Vale, con {1} me basta.|{0}: Okej, {1} räcker.
+b.bno|{0}: No, I want {1}.|{0}: No, quiero {1}.|{0}: Nej, jag vill ha {1}.
+b.bwalk|{0}: Then I would rather stay where I am.|{0}: Entonces prefiero quedarme donde estoy.|{0}: Då stannar jag hellre där jag är.
+e.bno|The bonus cannot go any lower.|La prima no puede bajar más.|Bonusen går inte att sänka mer.
+n.force|The board sold {0} to {1} for {2} to get out of the red.|La directiva vendió a {0} a {1} por {2} para salir de los números rojos.|Styrelsen sålde {0} till {1} för {2} för att täcka minuset.
+k.trof|Trophy room|Sala de trofeos|Troférum
+k.trofn|{0} {0#trophy#trophies}|{0} {0#trofeo#trofeos}|{0} {0#trofé#troféer}
+k.trof0|The shelves are waiting|Las vitrinas esperan|Hyllorna väntar
+k.none|Not won yet|Aún sin ganar|Inte vunnen än
+k.trofp|You have also been promoted {0} {0#time#times}.|También has logrado {0} {0#ascenso#ascensos}.|Ni har också gått upp {0} {0#gång#gånger}.
+k.riv|Rivals|Rivales|Rivaler
+k.rivd|Won, drawn and lost against them with you in charge.|Ganados, empatados y perdidos contra ellos contigo al mando.|Vunna, oavgjorda och förlorade mot dem med dig som tränare.
+k.derby|Derby|Derbi|Derby
+k.bogey|Often beats you|Te suele ganar|Brukar slå er
+k.due|{0} in signing bonuses comes out of next season's budget.|{0} en primas saldrán del próximo presupuesto.|{0} i sign-on dras från nästa års budget.
+k.mt3|The team is full of confidence after recent seasons.|El equipo rebosa confianza tras las últimas temporadas.|Laget är fullt av självförtroende efter de senaste säsongerna.
+k.mt2|The team believes in itself.|El equipo cree en sí mismo.|Laget tror på sig självt.
+k.mt1|The mood in the team is steady.|El ánimo del equipo es estable.|Stämningen i laget är stabil.
+k.mt0|The team lacks a bit of belief.|Al equipo le falta algo de fe.|Laget saknar lite självförtroende.
+k.mt00|Poor seasons still weigh on the team.|Las malas temporadas pesan en el equipo.|Dåliga säsonger tynger fortfarande laget.
 `.trim().split('\n').map(l => { const a = l.split('|'); return [a[0], a.slice(1)]; }));
 
 /* Riktiga inspelningar från freesound.org, alla fria (CC0). Klippta, inget annat är ändrat.
@@ -12904,6 +13064,64 @@ function recCard() {
 }
 Object.assign(A6, { npos: v => { V.f = { ...(V.f || { q: '', max: '', club: '', int: '', dv: '', w: '' }), p: v, so: 'o', max: 'b', int: '1' }; V.ms = 'kop'; V.mn = 0; go('game', 'marknad'); $('#f-q').closest('.card').scrollIntoView(); } });
 
+/* Version 9: troférum, försäsong, derbyn, sign-on och budget på minus. Läggs efter ui-v7.js och använder samma hjälpfunktioner */
+
+/* ---------- Budgeten ---------- */
+const debtCard = () => G.bud < 0 && G.phase === 'window' ? `<div class="card redb mb"><h3>${t('w.debt', mon(-G.bud))}</h3><p>${t('w.debtd')}</p></div>` : '';
+const stakeHTML = () => { if (G.phase !== 'season') return ''; const s = E.stakes(G), n = E.own(G).fx[0].length * 2; return `<details class="stk"><summary><b>${t('h.stk')}</b></summary>${s.top.map((v, i) => `<div class="row sp ln"><span>${t('h.stkp', nth(i + 1))}</span><b class="up">+${mon(v)}</b></div>`).join('')}${s.up ? `<div class="row sp ln"><span>${t('h.stku', nth(Math.max(1, G.exp - 5)))}</span><b class="up">+${mon(s.up)}</b></div>` : ''}<p class="sm mut mt2">${s.red && s.red <= n - 1 ? t('h.stkr', nth(s.red)) : t('h.stk0')}</p></details>`; };
+
+/* ---------- Så utvecklades truppen ---------- */
+const whyT = p => p.up && p.uw ? t('w.u' + p.uw) : '';
+function devCard() {
+  const S = sq(), up = S.filter(p => p.up).sort((a, b) => b.up - a.up || b.o - a.o), n = up.filter(p => p.up > 0).length, d = up.length - n;
+  return `<div class="card s6"><h3>${t('w.dev')}</h3>${up.length ? `<div class="kv mb"><div><b class="up">${n}</b>${t('w.devu')}</div><div><b class="dn">${d}</b>${t('w.devd')}</div><div><b>${S.length - n - d}</b>${t('w.dev0')}</div></div>${up.map(p => `<button class="li" style="grid-template-columns:38px minmax(0,1fr) 46px 42px" data-a="pl" data-v="${p.id}">${pos(p.pos)}<span class="nm el">${esc(p.n)}<small class="wrp">${t('u.yrs', E.age(p, G))}${whyT(p) ? `. ${whyT(p)}` : ''}</small></span><b class="${p.up > 0 ? 'up' : 'dn'}">${p.up > 0 ? '+' : '−'}${dec(Math.abs(p.up))}</b>${rt(p.o)}</button>`).join('')}` : `<p>${t('w.nodev')}</p>`}</div>`;
+}
+
+/* ---------- Sign-on ---------- */
+function feeSec(p, d) { // klubben har sagt ja, nu gäller det spelaren
+  const s = d.spl && V.spl ? 1 : 0, L = E.r2(d.bon * 1.1);
+  return chat(d.log) + `<div class="lni mt"><div class="row sp"><span>${t('p.fee')}</span><b>${mon(d.fee)}</b></div><div class="row sp mt2"><span>${t('p.son')}</span><b>${s ? mon(L) : mon(d.bon)}</b></div>${d.spl ? `<div class="mt2">${seg([[0, t('p.now')], [1, t('p.later')]], s, 'spl', t('p.son'))}</div><p class="sm mut mt2">${t(s ? 'p.laterd' : 'p.nowd', mon(s ? L : d.bon))}</p>` : ''}</div>
+  <p class="mt">${t('p.tot', mon(E.r2(d.fee + (s ? 0 : d.bon))), mon(G.bud))}</p><div class="row wrap mt2"><button class="btn" data-a="done" data-v="${p.id}">${t('p.sign')}</button>${(d.bt || 0) < 2 && d.bon > .01 ? `<button class="btn g s" data-a="bon" data-v="${p.id}">${t('p.low')}</button>` : ''}</div>`;
+}
+
+/* ---------- Försäsong ---------- */
+function preCard() {
+  if (E.preOk(G)) return `<div class="card"><h3>${t('h.pre')}</h3><p class="sm mut">${t('h.pred')}</p><div class="pre mt2">${E.PRE.map(k => `<button class="nd" data-a="pre" data-v="${k}"><span><b>${t('h.pre_' + k)}</b><small>${t('h.pres_' + k, mon(E.tourPay(G)))}</small></span></button>`).join('')}</div></div>`;
+  const R = G.pre; if (!R || (G.ml || []).length) return '';
+  return `<div class="card"><h3>${t('h.pre')}: ${t('h.pre_' + R.k)}</h3>${R.r.map(([h, a, x, y]) => `<div class="li mr"><span class="r el ${x > y ? 'won' : ''}">${esc(C(h).n)}</span><b class="d">${x}–${y}</b><span class="el ${y > x ? 'won' : ''}">${esc(C(a).n)}</span></div>`).join('')}<p class="sm mut mt2">${t('h.prer_' + R.k, mon(R.m))}</p></div>`;
+}
+
+/* ---------- Derbyn ---------- */
+const isDerby = c => E.derbys(G).includes(c);
+function rivCard() {
+  const L = E.rivals(G); return L.length ? `<div class="card"><h3>${t('k.riv')}</h3><p class="sm mut">${t('k.rivd')}</p>${L.map(x => `<div class="li" style="grid-template-columns:34px minmax(0,1fr) auto">${shirt(C(x.c))}<span class="nm el">${esc(C(x.c).n)}<small class="wrp">${t(x.d ? 'k.derby' : 'k.bogey')}</small></span><span class="r"><b class="d" style="font-size:25px">${x.h[0]}–${x.h[1]}–${x.h[2]}</b></span></div>`).join('')}</div>` : '';
+}
+const moodT = () => { const m = G.mt || 0; return t(m > 2 ? 'k.mt3' : m > .6 ? 'k.mt2' : m > -.6 ? 'k.mt1' : m > -2 ? 'k.mt0' : 'k.mt00'); };
+
+/* ---------- Troférummet ---------- */
+const tint = m => TROPHY.replace(/#e6eaec|#a9b2b6|#cdd3d6|#c9ced0|#b7bfc3|#dfe4e6/g, c => m[c]);
+const GOLD = () => tint({ '#e6eaec': '#ffd75a', '#a9b2b6': '#c08d16', '#cdd3d6': '#e4b530', '#c9ced0': '#e4b530', '#b7bfc3': '#c08d16', '#dfe4e6': '#f2c945' }), BRONZE = () => tint({ '#e6eaec': '#e2a06a', '#a9b2b6': '#96562a', '#cdd3d6': '#c27f49', '#c9ced0': '#c27f49', '#b7bfc3': '#96562a', '#dfe4e6': '#d08f59' });
+function trophies() { // räknas fram ur historiken, så även gamla sparningar får sitt troférum
+  const T = {}, add = (k, n, svg, cl, x, cc) => { const s = T[k] = T[k] || { k, n, svg, cl, l: [] }; if (x) s.l.push({ y: sea(x.y, cc), c: x.c }); }, cc = me().cc;
+  add('L' + cc, lgn(cc + 1), GOLD(), 'g'); add('C' + cc, comp$(E.CUPS[cc].id), TROPHY, ''); for (const c of ['CL', 'EL', 'ECL']) add('E' + c, comp$(c), BIGEARS, kc(c));
+  for (const x of G.hist) {
+    const lk = x.lk || 'EN' + (x.t || 1), k = lk.slice(0, 2), d = lk[2]; if (x.pos === 1) add((d === '1' ? 'L' : 'D') + k, lgn(lk), d === '1' ? GOLD() : BRONZE(), d === '1' ? 'g' : '', x, k);
+    if (x.cup === 'win') add('C' + k, comp$(x.dc || E.CUPS[k].id), TROPHY, '', x, k); if (x.eu && x.eu[1] === 'win') add('E' + x.eu[0], comp$(x.eu[0]), BIGEARS, kc(x.eu[0]), x, k);
+  }
+  return Object.values(T);
+}
+function vTrophies() {
+  const L = trophies(), n = L.reduce((a, s) => a + s.l.length, 0), pr = G.tot.p || 0;
+  return `<div class="cab"><div class="row sp wrap"><h2>${t('k.trof')}</h2><b class="cabn">${t(n ? 'k.trofn' : 'k.trof0', n)}</b></div>
+  <div class="shv">${L.map(s => { const m = s.l.length > 5 ? s.l.slice(-4) : s.l, more = s.l.length - m.length; return `<section class="sf ${s.l.length ? '' : 'emp'}"><div class="cups">${s.l.length ? m.map(() => s.svg).join('') + (more ? `<b class="d">+${more}</b>` : '') : s.svg}</div><div class="plk"></div><div class="plt"><h3>${esc(s.n)}</h3><b class="d">${s.l.length}</b></div>${s.l.length ? `<p class="yrs">${s.l.slice().reverse().map(x => `<span>${esc(x.y)}${x.c !== me().n ? ` <small>${esc(x.c)}</small>` : ''}</span>`).join('')}</p>` : `<p class="yrs"><small>${t('k.none')}</small></p>`}</section>`; }).join('')}</div>${pr ? `<p class="mt sm">${t('k.trofp', pr)}</p>` : ''}</div>`;
+}
+
+Object.assign(A6, {
+  spl: v => { V.spl = +v; mPlayer(V.mo[1]); },
+  bon: v => { const p = P(v), e = E.bonusTalk(G, p); if (e) toast(e); save(); mPlayer(+v); },
+  pre: k => { E.preseason(G, k); snd('start'); V.lk = null; save(); render(); },
+});
+
 /* Gränssnitt */
 const E = ENG, $ = s => document.querySelector(s), app = $('#app'), KEY = 'slumpelvan1', SKEY = 'slumpelvan-set';
 let G = null, V = { scr: 'home', tab: 'hem' }, M = null, timer = 0, uid = 0;
@@ -12922,7 +13140,7 @@ const CUR = { gbp: ['£', 1], eur: ['€', 1.15], usd: ['$', 1.33], sek: ['kr', 
 function mon(v) { // belopp i miljoner pund, räknas om till vald valuta
   const [s, r] = CUR[SET.cur] || CUR.gbp, x = Math.abs(v) * r, neg = v < 0 ? '−' : ''; if (x >= 1000 && SET.lang !== 'es') { const b = trim0(dec(x / 1000, 1)); return neg + (SET.cur === 'sek' ? SET.lang === 'sv' ? b + ' mdkr' : b + 'B kr' : s + b + (SET.lang === 'sv' ? ' md' : 'B')); }
   const k = x < .995 && x > 0, n = k ? String(Math.round(x * 100) * 10) : x >= 100 ? String(Math.round(x)) : trim0(dec(x, 1)), un = SET.lang === 'sv' ? k ? ' tkr' : ' mn' : k ? 'K' : 'M';
-  return SET.cur === 'sek' ? `${neg}${n}${SET.lang === 'sv' ? k ? ' tkr' : ' mkr' : un + ' kr'}` : SET.lang === 'sv' && k ? `${neg}${s}${trim0(dec(x, 2))}M` : SET.lang === 'es' ? `${neg}${n}${k ? ' mil' : ' M'} ${s}` : `${neg}${s}${n}${k ? 'K' : 'M'}`;
+  return SET.cur === 'sek' ? `${neg}${n}${SET.lang === 'sv' ? k ? ' tkr' : ' mkr' : un + ' kr'}` : SET.lang === 'sv' && k ? `${neg}${s}${n}\u00a0000` : SET.lang === 'es' ? `${neg}${n}${k ? ' mil' : ' M'} ${s}` : `${neg}${s}${n}${k ? 'K' : 'M'}`;
 }
 const ISO = `Afghanistan AF|Albania AL|Algeria DZ|Andorra AD|Angola AO|Antigua and Barbuda AG|Argentina AR|Armenia AM|Australia AU|Austria AT|Azerbaijan AZ|Bangladesh BD|Barbados BB|Belarus BY|Belgium BE|Benin BJ|Bermuda BM|Bolivia BO|Bosnia and Herzegovina BA|Brazil BR|Bulgaria BG|Burkina Faso BF|Burundi BI|Cameroon CM|Canada CA|Cape Verde Islands CV|Central African Republic CF|Chile CL|Chinese Taipei TW|Colombia CO|Comoros KM|Congo CG|Congo DR CD|Costa Rica CR|Croatia HR|Cuba CU|Curaçao CW|Cyprus CY|Czech Republic CZ|Côte d'Ivoire CI|Denmark DK|Dominican Republic DO|Ecuador EC|Egypt EG|Equatorial Guinea GQ|Eritrea ER|Estonia EE|Faroe Islands FO|Finland FI|France FR|French Guiana GF|Gabon GA|Gambia GM|Georgia GE|Germany DE|Ghana GH|Gibraltar GI|Greece GR|Grenada GD|Guadeloupe GP|Guatemala GT|Guinea GN|Guinea-Bissau GW|Guyana GY|Haiti HT|Holland NL|Honduras HN|Hungary HU|Iceland IS|Indonesia ID|Iran IR|Iraq IQ|Israel IL|Italy IT|Jamaica JM|Japan JP|Jordan JO|Kazakhstan KZ|Kenya KE|Korea Republic KR|Kosovo XK|Latvia LV|Lebanon LB|Liberia LR|Libya LY|Liechtenstein LI|Lithuania LT|Luxembourg LU|Madagascar MG|Malawi MW|Mali ML|Malta MT|Martinique MQ|Mauritania MR|Mexico MX|Moldova MD|Montenegro ME|Montserrat MS|Morocco MA|Mozambique MZ|Namibia NA|New Zealand NZ|Nicaragua NI|Niger NE|Nigeria NG|North Macedonia MK|Norway NO|Oman OM|Pakistan PK|Palestine PS|Panama PA|Paraguay PY|Peru PE|Philippines PH|Poland PL|Portugal PT|Qatar QA|Republic of Ireland IE|Romania RO|Russia RU|Rwanda RW|Saint Martin MF|Saudi Arabia SA|Senegal SN|Serbia RS|Sierra Leone SL|Slovakia SK|Slovenia SI|Somalia SO|South Africa ZA|Spain ES|Sri Lanka LK|St. Kitts and Nevis KN|St. Lucia LC|Suriname SR|Sweden SE|Switzerland CH|Syria SY|Tanzania TZ|Thailand TH|Togo TG|Trinidad and Tobago TT|Tunisia TN|Turkey TR|Uganda UG|Ukraine UA|United Arab Emirates AE|United States US|Uruguay UY|Uzbekistan UZ|Venezuela VE|Zambia ZM|Zimbabwe ZW`.split('|').reduce((o, x) => { o[x.slice(0, -3)] = x.slice(-2); return o; }, {});
 let DN = {}; const regn = c => { try { return (DN[SET.lang] || (DN[SET.lang] = new Intl.DisplayNames([loc()], { type: 'region' }))).of(c); } catch (e) { return c; } };
@@ -13079,7 +13297,7 @@ function tieHTML(l, two) {
 }
 
 /* ---------- Hem ---------- */
-function board() { return `<div class="card"><h3>${t('h.board')}</h3><p>${t('h.goal')} <b>${esc(tr([G.goal[1], G.goal[0]]))}</b></p><div class="mt2">${bar(G.conf, 25, 45)}</div><p class="sm mut mt2">${t(G.conf < 12 ? 'h.b0' : G.conf < 25 ? 'h.b1' : G.conf < 45 ? 'h.b2' : G.conf < 70 ? 'h.b3' : 'h.b4')}</p></div>`; }
+function board() { return `<div class="card"><h3>${t('h.board')}</h3><p>${t('h.goal')} <b>${esc(tr([G.goal[1], G.goal[0]]))}</b></p><div class="mt2">${bar(G.conf, 25, 45)}</div><p class="sm mut mt2">${t(G.conf < 12 ? 'h.b0' : G.conf < 25 ? 'h.b1' : G.conf < 45 ? 'h.b2' : G.conf < 70 ? 'h.b3' : 'h.b4')}</p>${stakeHTML()}</div>`; }
 const newsList = () => `<div class="card"><h3>${t('h.news')}</h3>${G.news.slice(0, 7).map(n => `<p class="ln">${esc(tr(n.x))}</p>`).join('') || `<p class="mut">${t('h.nonews')}</p>`}</div>`;
 function euroCard() { const k = kCard(); if (k) return k; const Q = G.E && G.E.Q, c = E.inE(G) || (Q && ['CL', 'EL', 'ECL'].find(c => Q[c].some(m => E.has(m, G.u)))); if (!c) return ''; const X = G.E[c]; if (!X.fx || !X.T.includes(G.u)) return Q || !X.fx ? `<div class="card"><h3>${comp$(c)}</h3>${Q && Q[c].some(m => E.has(m, G.u)) ? `<p class="sm mut">${t('rd.q')}</p>${tieHTML(Q[c].filter(m => E.has(m, G.u)), 1)}` : `<p>${t('eu.wait')}</p>`}</div>` : ''; const T = E.table(G, X.fx), p = T.findIndex(x => x.c === G.u) + 1, ko = ['F', 'SF', 'QF', 'R16', 'PO'].find(s => X.ko[s] && X.ko[s].some(m => E.has(m, G.u))); return `<div class="card"><div class="row sp"><h3>${comp$(c)}</h3><button class="lk" data-a="ls" data-v="eur">${t('h.more')}</button></div>${ko ? `<div class="mt2">${tieHTML(X.ko[ko].filter(m => E.has(m, G.u)), ko !== 'F')}</div><p class="sm mut">${t('rd.' + ko.toLowerCase())}</p>` : `<div class="mt2">${miniTable(T, p, zE)}</div>`}</div>`; }
 function vHem() {
@@ -13087,8 +13305,8 @@ function vHem() {
   const N = E.next(G), T = E.table(G), ps = T.findIndex(x => x.c === G.u) + 1, op = N.op; lineup();
   const o = E.odds(G, N.h, N.a, N.neu), star = C(op).sq.map(P).filter(E.avail).sort((a, b) => b.o + b.st.g * .25 - a.o - a.st.g * .25)[0], pr = (G.ml || [])[(G.ml || []).length - 1], S = sq().filter(p => p.st.ap).sort((a, b) => avr(b) - avr(a)).slice(0, 5), tired = me().tac.xi.filter(i => i && P(i).fit < 75).length;
   const ag = N.ag ? t('h.agg', C(N.h).n, N.ag[0], N.ag[1], C(N.a).n) + ' ' : '', far = N.k !== 'L' && E.lkOf(G, op) !== G.lk ? t('h.plays', C(op).n, C(op).cc === me().cc ? lgc(op) : ctry(C(op).cc)) + ' ' : '';
-  return `<div class="grid"><div class="s7" style="display:grid;gap:16px">${vsCard(N.h, N.a, `${oddsBar(o, N.h, N.a)}<p class="mt sm">${esc(ag)}${N.ko && !N.leg ? t(N.hi ? 'h.hi' : 'h.one') + ' ' : N.leg === 1 ? t('h.two') + ' ' : N.leg === 2 ? t(N.hi ? 'h.hi2' : 'h.two2') + ' ' : ''}${esc(far)}${star ? t('h.star', `<b>${esc(star.n)}</b>`, posl(star.pos).toLowerCase(), dec(E.r10(star.o))) : ''}${tired ? ` <b class="dn">${t('h.tired', tired)}</b> <button data-a="tab" data-v="trupp" class="lk">${t('h.swap')}</button>` : ''}</p>
-   <div class="row wrap mt"><button class="btn big" data-a="season">${t(paused() ? 'x.play' : (G.ml || []).length ? 'h.sea2' : 'h.sea')}</button>${seg(spds(), V.sp || SET.sim, 'spd', t('st.ssp'))}</div><p class="sm mut mt2">${t('h.sead')}</p>`, `${N.k === 'L' ? rdn(N) : ''}<b>${esc(venue(N))}</b>${dt(N.day)}`, N.k === 'L' ? [esc(dn()), sea(G.y, me().cc), 'lg'] : [comp$(N.comp), rdn(N), kc(N.comp)])}
+  return `<div class="grid"><div class="s7" style="display:grid;gap:16px">${preCard()}${vsCard(N.h, N.a, `${oddsBar(o, N.h, N.a)}<p class="mt sm">${esc(ag)}${N.ko && !N.leg ? t(N.hi ? 'h.hi' : 'h.one') + ' ' : N.leg === 1 ? t('h.two') + ' ' : N.leg === 2 ? t(N.hi ? 'h.hi2' : 'h.two2') + ' ' : ''}${esc(far)}${star ? t('h.star', `<b>${esc(star.n)}</b>`, posl(star.pos).toLowerCase(), dec(E.r10(star.o))) : ''}${tired ? ` <b class="dn">${t('h.tired', tired)}</b> <button data-a="tab" data-v="trupp" class="lk">${t('h.swap')}</button>` : ''}</p>
+   <div class="row wrap mt"><button class="btn big" data-a="season">${t(paused() ? 'x.play' : (G.ml || []).length ? 'h.sea2' : 'h.sea')}</button>${seg(spds(), V.sp || SET.sim, 'spd', t('st.ssp'))}</div><p class="sm mut mt2">${t('h.sead')}</p>`, `${isDerby(op) ? `<span class="hl">${t('h.derby')}</span> ` : ''}${N.k === 'L' ? rdn(N) : ''}<b>${esc(venue(N))}</b>${dt(N.day)}`, N.k === 'L' ? [esc(dn()), sea(G.y, me().cc), 'lg'] : [comp$(N.comp), rdn(N), kc(N.comp)])}
    ${pr ? `<button class="card li" style="grid-template-columns:auto 1fr auto;padding:12px 18px" data-a="ls" data-v="my"><b>${t('h.last')}</b><span class="el">${esc(C(pr.h).n)} – ${esc(C(pr.a).n)}</span><b class="d" style="font-size:26px">${pr.s[0]}–${pr.s[1]}</b></button>` : ''}
    ${S.length ? `<div class="card"><h3>${t('h.best')}</h3>${S.map(p => `<button class="li" style="grid-template-columns:38px 1fr auto auto" data-a="pl" data-v="${p.id}">${pos(p.pos)}<span class="nm el">${esc(p.n)}</span><span class="sm">${t('h.ga', p.st.g, p.st.a)}</span><b class="d" style="font-size:22px">${dec(avr(p))}</b></button>`).join('')}</div>` : ''}</div>
   <div class="s5" style="display:grid;gap:16px"><div class="card"><div class="row sp"><h3>${esc(dn())}</h3>${fm(T[ps - 1].f.slice(-3))}</div><div class="mt2">${miniTable(T, ps, i => zone(G.lk, i))}</div></div>${euroCard()}${loanCard()}${lentCard()}${board()}${newsList()}</div></div>`;
@@ -13101,7 +13319,7 @@ function vTrupp() { const ts = V.ts || 'xi'; return seg([['xi', t('s.xi')], ['al
 function vAll() {
   const s = V.sort || 'pos', L = sq().sort(SORT[s]), tv = L.reduce((a, p) => a + (p.ln ? 0 : E.value(p, G)), 0), w = L.reduce((a, p) => a + E.wage(p) * (p.ln ? p.ln.w : 1), 0) + E.lent(G).reduce((a, p) => a + E.wage(p) * (1 - p.ln.w), 0);
   return `<div class="card"><div class="row sp wrap"><h2>${t('s.sq')}</h2><label class="row sm">${t('u.sort')}<select id="sort" data-s="sort" style="width:auto">${Object.keys(SORT).map(k => `<option value="${k}" ${k === s ? 'selected' : ''}>${t('so.' + k)}</option>`).join('')}</select></label></div>
-  <div class="kv mt2"><div><b>${L.length}</b>${t('u.pls')}</div><div><b>${mon(tv)}</b>${t('u.mv')}</div><div><b>${mon(w)}</b>${t('s.wages')}</div><div><b>${pct(me().coh / 100)}</b>${t('s.coh')}</div></div>
+  <div class="kv mt2"><div><b>${L.length}</b>${t('u.pls')}</div><div><b>${mon(tv)}</b>${t('u.mv')}</div><div><b>${mon(w)}</b>${t('s.wages')}</div><div><b>${pct(me().coh / 100)}</b>${t('s.coh')}</div><div><b>${pct(L.reduce((a, p) => a + p.mor, 0) / L.length / 100)}</b>${t('s.mor')}</div></div>
   <div class="mt"><div class="li sq lhd"><span></span><span>${t('s.name')}</span><span class="h1">${t('s.ga')}</span><span>${t('s.fit')}</span><span class="r">${t('s.val')}</span><span></span></div>${L.map(p => `<button class="li sq" data-a="pl" data-v="${p.id}">${pos(p.pos)}<span class="nm el">${esc(p.n)}${lnB(p)}<small class="el">${stat(p)}${p.st.ap ? `, ${t('s.avg', dec(avr(p)))}` : ''}</small></span><span class="h1">${p.st.g}/${p.st.a}</span>${bar(p.fit)}<span class="r num">${mon(E.value(p, G))}</span>${rt(p.o)}</button>`).join('')}</div></div>${E.lent(G).length ? `<div class="mt">${lentCard()}</div>` : ''}`;
 }
 const lvl = (v, a) => { const d = v - a; return t(d > 3 ? 'lv.4' : d > 1 ? 'lv.3' : d > -1 ? 'lv.2' : d > -3 ? 'lv.1' : 'lv.0'); };
@@ -13159,22 +13377,22 @@ const flog = l => typeof l.x === 'string' ? esc(l.x) : `<b>${esc(l.n)}</b>: ${es
 function vMarknad() {
   const w = G.phase === 'window', s = w ? V.ms || 'bud' : 'kop', W = G.win;
   const hd = w ? `<div class="win"><div class="row sp wrap"><div><h2>${t(W.wk === E.winN(G) ? 'm.dead' : W.mid ? 'w.mid' : 'm.win')}</h2><span class="sm">${t('m.sum', mon(G.bud), mon(W.spent), mon(W.sold))}</span></div><button class="btn k" data-a="week">${t(W.wk === E.winN(G) ? 'm.close' : 'm.nextw')}</button></div><div class="wk mt2">${Array.from({ length: E.winN(G) }, (_, i) => `<i class="${i < W.wk ? 'on' : ''}"></i>`).join('')}</div></div>
-   <div class="mt mb">${seg([['bud', t('m.bids', W.bids.filter(b => b.s === 'open').length)], ['kop', t('m.buy')], ['lan', t('ln.loans')], ['log', t('m.log')]], s, 'ms')}</div>` : `<div class="card mb"><h3>${t('m.closed')}</h3><p>${t('m.closedd')}</p></div>${G.phase === 'season' && E.loans(G).length ? `<div class="mb">${loanCard()}</div>` : ''}${G.phase === 'season' && E.lent(G).length ? `<div class="mb">${lentCard()}</div>` : ''}`; if (s === 'lan') return hd + vLoans();
-  if (s === 'bud') return hd + (W.bids.length ? `<div class="grid">${W.bids.slice().sort((a, b) => (b.s === 'open') - (a.s === 'open')).map(b => `<button class="card s6 li" style="grid-template-columns:minmax(0,1fr) auto" data-a="bid" data-v="${b.id}"><span><b class="d" style="font-size:27px">${esc(b.n)}</b><span class="mut" style="display:block">${b.k && C(b.k) ? flag(C(b.k).cc) + ' ' : ''}${esc(b.by)}${b.k && C(b.k) ? ` (${esc(lgc(b.k))})` : ''}. ${t('bs.' + b.s)}.</span><span class="sm mut">${t('m.worth', mon(b.v))}</span></span><span class="r"><b class="d" style="font-size:36px">${mon(b.of)}</b>${b.s === 'open' ? `<span class="btn s" style="display:flex">${t('m.neg')}</span>` : ''}</span></button>`).join('')}</div>` : `<div class="card"><h3>${t('m.nobid')}</h3><p>${t('m.nobidd')}</p></div>`);
+   <div class="mt mb">${seg([['bud', t('m.bids', W.bids.filter(b => b.s === 'open').length)], ['kop', t('m.buy')], ['lan', t('ln.loans')], ['log', t('m.log')]], s, 'ms')}</div>` : `<div class="card mb"><h3>${t('m.closed')}</h3><p>${t('m.closedd')}</p></div>${G.phase === 'season' && E.loans(G).length ? `<div class="mb">${loanCard()}</div>` : ''}${G.phase === 'season' && E.lent(G).length ? `<div class="mb">${lentCard()}</div>` : ''}`; if (s === 'lan') return hd + debtCard() + vLoans();
+  if (s === 'bud') return hd + debtCard() + (W.bids.length ? `<div class="grid">${W.bids.slice().sort((a, b) => (b.s === 'open') - (a.s === 'open')).map(b => `<button class="card s6 li" style="grid-template-columns:minmax(0,1fr) auto" data-a="bid" data-v="${b.id}"><span><b class="d" style="font-size:27px">${esc(b.n)}</b><span class="mut" style="display:block">${b.k && C(b.k) ? flag(C(b.k).cc) + ' ' : ''}${esc(b.by)}${b.k && C(b.k) ? ` (${esc(lgc(b.k))})` : ''}. ${t('bs.' + b.s)}.</span><span class="sm mut">${t('m.worth', mon(b.v))}</span></span><span class="r"><b class="d" style="font-size:36px">${mon(b.of)}</b>${b.s === 'open' ? `<span class="btn s" style="display:flex">${t('m.neg')}</span>` : ''}</span></button>`).join('')}</div>` : `<div class="card"><h3>${t('m.nobid')}</h3><p>${t('m.nobidd')}</p></div>`);
   if (s === 'log') return hd + `<div class="card">${W.log.map(l => `<p class="ln" ${l.me ? 'style="background:var(--yel)"' : ''}>${flog(l)}</p>`).join('') || t('u.none')}</div>`;
   const f = V.f || (V.f = { q: '', p: '', max: '', so: 'o', club: '', int: '', dv: '', w: '' }), q = f.q.toLowerCase(), val = new Map(), v = p => { let x = val.get(p); if (x === undefined) val.set(p, x = E.value(p, G)); return x; }, bud = w || G.bud ? G.bud : 0;
   const cs = Object.keys(G.C).filter(c => c !== G.u && (!f.dv || E.lkOf(G, c) === f.dv)); if (f.club && !cs.includes(f.club)) f.club = '';
   let L = (f.club ? [f.club] : cs).flatMap(c => C(c).sq).map(P).filter(p => !p.ln && (!q || p.n.toLowerCase().includes(q)) && (!f.p || p.pos === f.p)); if (f.w) L = L.filter(p => G.watch.includes(p.id)); if (f.max) { const mx = f.max === 'b' ? bud : +f.max; L = L.filter(p => v(p) <= mx); }
   const S = { o: (a, b) => b.o - a.o, v: (a, b) => v(a) - v(b), V: (a, b) => v(b) - v(a), y: (a, b) => b.b - a.b, k: (a, b) => (b.o - 50) ** 2 / (v(b) + 2.5) - (a.o - 50) ** 2 / (v(a) + 2.5) }; L.sort(S[f.so]); const n = V.mn || 30, tot = L.length, it = w && f.int; if (it) { const o = []; for (const p of L) { if (E.interest(G, p) >= 35) o.push(p); if (o.length > n) break; } L = o; }
   const op = (l, c) => l.map(([a, b]) => `<option value="${a}" ${String(c) === String(a) ? 'selected' : ''}>${esc(b)}</option>`).join('');
-  return hd + (w ? needCard() : '') + `<div class="card"><div class="kv fl"><label>${t('f.q')}<input type="text" id="f-q" data-f="q" value="${esc(f.q)}" autocomplete="off"></label><label>${t('f.p')}<select id="f-p" data-f="p">${op([['', t('u.all')], ...ORD.map(k => [k, posl(k)])], f.p)}</select></label><label>${t('f.max')}<select id="f-m" data-f="max">${op([['', t('u.all')], ...(bud ? [['b', t('f.bud', mon(bud))]] : []), ...[1, 3, 5, 10, 20, 35, 60, 100].map(x => [x, mon(x)])], f.max)}</select></label><label>${t('f.lg')}<select id="f-d" data-f="dv"><option value="">${t('f.alllg')}</option>${E.PLAY.map(c => `<optgroup label="${esc(ctry(c))}">${op([1, 2, 3].map(x => [c + x, lgn(c + x)]), f.dv)}</optgroup>`).join('')}<optgroup label="${t('f.other')}">${op(CCS().map(c => [c + 1, ctry(c)]), f.dv)}</optgroup></select></label><label>${t('f.club')}<select id="f-c" data-f="club" ${f.dv ? '' : 'disabled'}>${op([['', t(f.dv ? 'u.all' : 'f.picklg')], ...(f.dv ? cs.sort((a, b) => C(a).n.localeCompare(C(b).n)).map(c => [c, C(c).n]) : [])], f.club)}</select></label><label>${t('u.sort')}<select id="f-s" data-f="so">${op(['o', 'k', 'v', 'V', 'y'].map(a => [a, t('fs.' + a)]), f.so)}</select></label><label>${t('f.show')}<select id="f-w" data-f="w">${op([['', t('f.allp')], ['1', t('f.watch', G.watch.filter(i => P(i) && P(i).c !== G.u).length)]], f.w)}</select></label>${w ? `<label>${t('f.int')}<select id="f-i" data-f="int">${op([['', t('u.all')], ['1', t('f.wants')]], f.int)}</select></label>` : ''}</div>
+  return hd + debtCard() + (w ? needCard() : '') + `<div class="card"><div class="kv fl"><label>${t('f.q')}<input type="text" id="f-q" data-f="q" value="${esc(f.q)}" autocomplete="off"></label><label>${t('f.p')}<select id="f-p" data-f="p">${op([['', t('u.all')], ...ORD.map(k => [k, posl(k)])], f.p)}</select></label><label>${t('f.max')}<select id="f-m" data-f="max">${op([['', t('u.all')], ...(bud ? [['b', t('f.bud', mon(bud))]] : []), ...[.2, .5, 1, 3, 5, 10, 20, 35, 60, 100].map(x => [x, mon(x)])], f.max)}</select></label><label>${t('f.lg')}<select id="f-d" data-f="dv"><option value="">${t('f.alllg')}</option>${E.PLAY.map(c => `<optgroup label="${esc(ctry(c))}">${op([1, 2, 3].map(x => [c + x, lgn(c + x)]), f.dv)}</optgroup>`).join('')}<optgroup label="${t('f.other')}">${op(CCS().map(c => [c + 1, ctry(c)]), f.dv)}</optgroup></select></label><label>${t('f.club')}<select id="f-c" data-f="club" ${f.dv ? '' : 'disabled'}>${op([['', t(f.dv ? 'u.all' : 'f.picklg')], ...(f.dv ? cs.sort((a, b) => C(a).n.localeCompare(C(b).n)).map(c => [c, C(c).n]) : [])], f.club)}</select></label><label>${t('u.sort')}<select id="f-s" data-f="so">${op(['o', 'k', 'v', 'V', 'y'].map(a => [a, t('fs.' + a)]), f.so)}</select></label><label>${t('f.show')}<select id="f-w" data-f="w">${op([['', t('f.allp')], ['1', t('f.watch', G.watch.filter(i => P(i) && P(i).c !== G.u).length)]], f.w)}</select></label>${w ? `<label>${t('f.int')}<select id="f-i" data-f="int">${op([['', t('u.all')], ['1', t('f.wants')]], f.int)}</select></label>` : ''}</div>
   <p class="sm mut mt2">${it ? '' : t('f.n', tot.toLocaleString(loc()))}${f.w && !tot ? ' ' + t('f.whint') : ''}</p><div>${L.slice(0, n).map(p => { const i = w ? INT(E.interest(G, p)) : null, c = C(p.c); return `<button class="li mk" data-a="pl" data-v="${p.id}">${pos(p.pos)}<span class="nm el">${G.watch.includes(p.id) ? `<span class="star stf">${ico('star')}</span> ` : ''}${esc(p.n)}<small class="el">${flag(c.cc)} ${esc(c.n)}, ${t('u.yrs', E.age(p, G))}</small></span><span class="h1 sm">${i ? `<b class="${i[1]}">${t(i[0])}</b>` : nat(p.nat)}</span><span class="r num"><b>${mon(v(p))}</b></span>${rt(p.o)}</button>`; }).join('') || `<p class="mut">${t('u.none')}</p>`}</div>${L.length > n ? `<button class="btn k s mt" data-a="more">${t('f.more')}</button>` : ''}</div>`;
 }
 const euLine = () => { const q = E.euNext(G); return q ? `<div class="cuph ${kc(q[0])}">${BIGEARS}<div><h2>${comp$(q[0])}</h2><p>${eqTxt(q)}</p></div></div>` : ''; };
 function vWinHome() {
-  const W = G.win, S = sq(), up = S.filter(p => p.up).sort((a, b) => b.up - a.up), ya = W.ya.map(P).filter(Boolean), op = W.bids.filter(b => b.s === 'open');
+  const W = G.win, ya = W.ya.map(P).filter(Boolean), op = W.bids.filter(b => b.s === 'open');
   return `<div class="win"><div class="row sp wrap"><div><h2>${t('w.sum', G.y)}</h2><span>${t(op.length ? 'w.open' : 'w.noopen', op.length)} ${t('w.bud', mon(G.bud))}</span></div><button class="btn k" data-a="tab" data-v="marknad">${t('w.to')}</button></div></div>
-  <div class="grid mt"><div class="card s6"><h3>${t('w.dev')}</h3>${up.length ? up.map(p => `<button class="li" style="grid-template-columns:38px minmax(0,1fr) 54px 42px" data-a="pl" data-v="${p.id}">${pos(p.pos)}<span class="nm el">${esc(p.n)}<small>${t('u.yrs', E.age(p, G))}</small></span><b class="${p.up > 0 ? 'up' : 'dn'}">${p.up > 0 ? '+' : '−'}${dec(Math.abs(p.up))}</b>${rt(p.o)}</button>`).join('') : `<p>${t('w.nodev')}</p>`}</div>
+  ${debtCard().replace(' mb"', ' mt"')}<div class="grid mt">${devCard()}
   <div class="s6" style="display:grid;gap:16px">${euLine()}<div class="card"><h3>${t('w.aca')}</h3>${ya.map(p => `<button class="li" style="grid-template-columns:38px minmax(0,1fr) auto 42px" data-a="pl" data-v="${p.id}">${pos(p.pos)}<span class="nm el">${esc(p.n)}<small>${t('u.yrs', E.age(p, G))}</small></span><span class="sm">${pot(p)}</span>${rt(p.o)}</button>`).join('') || `<p>${t('u.none')}</p>`}</div>${W.ret.length ? `<div class="card"><h3>${t('w.ret')}</h3><p>${W.ret.map(esc).join(', ')}</p></div>` : ''}${newsList()}${W.mv ? `<div class="card">${mvHTML(W.mv, me().cc)}</div>` : ''}</div></div>`;
 }
 const mvHTML = (m, cc) => { const r = (x, l) => l && l.length ? `<p class="ln"><b>${x}:</b> ${l.map(c => c === G.u ? `<b class="hl">${esc(C(c).n)}</b>` : esc(C(c).n)).join(', ')}</p>` : ''; return `<h3>${t('w.mv')}</h3>${r(t('w.up', lgn(cc + 1)), m.up)}${r(t('w.down', lgn(cc + 2)), m.down)}${r(t('w.up', lgn(cc + 2)), m.up2)}${r(t('w.down', lgn(cc + 3)), m.down2)}`; };
@@ -13185,11 +13403,11 @@ const finT = (f, bud) => { if (bud != null) { const d = bud - Object.values(f).r
 const finR = f => Object.keys(f).filter(k => f[k]).map(k => `<div class="row sp ln"><span>${t(k === 'board' && f[k] < 0 ? 'fin.cut' : 'fin.' + k)}</span><b class="${f[k] < 0 ? 'dn' : ''}">${mon(f[k])}</b></div>`).join('');
 const ROUND = r => r === 'win' ? t('hi.win') : !r || r === '–' ? '–' : r === 'l' ? t('eu.lp') : has('rd.' + r) ? t('rd.' + r) : r;
 function vKlubb() {
-  const s = V.ks || 'info'; return seg([['info', t('k.club')], ['hist', t('k.hist')], ['set', t('u.set')]], s, 'ks') + `<div class="mt">${s === 'set' ? vSettings() : s === 'hist' ? vHist() : vInfo()}</div>`;
+  const s = V.ks || 'info'; return seg([['info', t('k.club')], ['tro', t('k.trof')], ['hist', t('k.hist')], ['set', t('u.set')]], s, 'ks') + `<div class="mt">${s === 'set' ? vSettings() : s === 'hist' ? vHist() : s === 'tro' ? vTrophies() : vInfo()}</div>`;
 }
 function vInfo() {
-  const h = G.hist, T = G.tot, f = G.lastfin; return `<div class="grid"><div class="card s6"><h3>${esc(me().n)}</h3><div class="kv"><div><b>${G.phase === 'season' && !h.length ? '–' : mon(G.bud)}</b>${t('u.tbud')}</div><div><b>${T.w}–${T.d}–${T.l}</b>${t('k.wdl')}</div><div><b>${T.t}</b>${t('k.tit')}</div><div><b>${T.c || 0}</b>${t('k.cups')}</div>${['CL', 'EL', 'ECL'].filter(c => T['e' + c]).map(c => `<div><b>${T['e' + c]}</b>${comp$(c)}</div>`).join('')}${T.p ? `<div><b>${T.p}</b>${t('k.proms')}</div>` : ''}<div><b style="font-size:21px">${esc(dn())}</b>${t('u.div')}</div><div><b>${me().cap.toLocaleString(loc())}</b>${esc(me().ar)}</div></div><p class="sm mut mt">${t('k.budd')}</p>${f ? `<h3 class="mt">${t('k.fin')}</h3>${finT(f)}` : ''}</div>
-  <div class="s6" style="display:grid;gap:16px">${G.phase === 'season' ? board() : ''}<div class="card"><h3>${t('k.save')}</h3><p>${t('k.saved')}</p><div class="row wrap mt"><button class="btn k s" data-a="exp">${t('k.exp')}</button><button class="btn g s" data-a="imp">${t('u.imp')}</button><button class="btn g s" data-a="quit">${t('k.quit')}</button></div></div></div></div>`;
+  const h = G.hist, T = G.tot, f = G.lastfin; return `<div class="grid"><div class="card s6"><h3>${esc(me().n)}</h3><div class="kv"><div><b>${G.phase === 'season' && !h.length ? '–' : mon(G.bud)}</b>${t('u.tbud')}</div><div><b>${T.w}–${T.d}–${T.l}</b>${t('k.wdl')}</div><div><b>${T.t}</b>${t('k.tit')}</div><div><b>${T.c || 0}</b>${t('k.cups')}</div>${['CL', 'EL', 'ECL'].filter(c => T['e' + c]).map(c => `<div><b>${T['e' + c]}</b>${comp$(c)}</div>`).join('')}${T.p ? `<div><b>${T.p}</b>${t('k.proms')}</div>` : ''}<div><b style="font-size:21px">${esc(dn())}</b>${t('u.div')}</div><div><b>${me().cap.toLocaleString(loc())}</b>${esc(me().ar)}</div></div><p class="mt">${moodT()}</p><p class="sm mut mt2">${t('k.budd')}${G.due ? ` <b>${t('k.due', mon(G.due))}</b>` : ''}</p>${f ? `<h3 class="mt">${t('k.fin')}</h3>${finT(f)}` : ''}</div>
+  <div class="s6" style="display:grid;gap:16px">${G.phase === 'season' ? board() : ''}${rivCard()}<div class="card"><h3>${t('k.save')}</h3><p>${t('k.saved')}</p><div class="row wrap mt"><button class="btn k s" data-a="exp">${t('k.exp')}</button><button class="btn g s" data-a="imp">${t('u.imp')}</button><button class="btn g s" data-a="quit">${t('k.quit')}</button></div></div></div></div>`;
 }
 function vHist() { const h = G.hist; return recCard() + `<div class="card"><h3>${t('k.hist')}</h3>${h.length ? `<div style="overflow-x:auto"><table class="ht"><thead><tr><th>${t('hi.s')}</th><th>${t('hi.c')}</th><th>${t('hi.p')}</th><th>${t('t.pts')}</th><th>${t('l.cup')}</th><th>${t('l.eur')}</th><th>${t('hi.ch')}</th></tr></thead><tbody>${h.slice().reverse().map(x => { const lk = x.lk || 'EN' + (x.t || 1); return `<tr><td>${sea(x.y, lk.slice(0, 2))}</td><td>${esc(x.c)}</td><td><b>${nth(x.pos)}</b> <span class="sm mut">${esc(lgn(lk))}</span></td><td>${x.pts}</td><td>${esc(ROUND(x.cup))}</td><td>${x.eu ? `${compS(x.eu[0])}, ${esc(ROUND(x.eu[1]).toLowerCase())}` : '–'}</td><td>${esc(x.champ)}</td></tr>`; }).join('')}</tbody></table></div>` : `<p class="mut">${t('k.first')}</p>`}</div>`; }
 const sw = (k, n, d = '') => `<label class="srow"><span><b>${t(n)}</b>${d ? `<small>${t(d)}</small>` : ''}</span><input type="checkbox" class="sw" id="s-${k}" data-set="${k}" ${SET[k] ? 'checked' : ''}></label>`, sg = (k, n, l, d = '') => `<div class="srow col"><span><b>${t(n)}</b>${d ? `<small>${t(d)}</small>` : ''}</span>${seg(l, SET[k], 'sv:' + k, t(n))}</div>`;
@@ -13214,7 +13432,7 @@ function vSum() {
   <div class="card"><h3>${t('su.xi')}</h3><div class="pitch" style="box-shadow:none">${LINES}${F.map(([s, x, y], i) => S.xi[i] && nl(S.xi[i]) ? plr(x, 95 - y * .94, nl(S.xi[i]), s, { a: 'pl', v: S.xi[i], no: NOS[i], nofit: 1 }) : '').join('')}</div></div>
   ${S.E ? `<div class="card"><h3>${t('su.eur')}</h3>${['CL', 'EL', 'ECL'].map(c => row(comp$(c), C(S.E[c].w).n, S.E[c].top ? `${esc(S.E[c].top.n)}, ${t('u.goals', S.E[c].top.v)}` : '')).join('')}</div>` : ''}
   <div class="card"><h3>${t('su.champs')}</h3>${E.PLAY.map(k => S.W && S.W[k] ? row(`${flag(k)} ${esc(lgn(k + 1))}`, C(S.W[k].a[0]).n, `${comp$(E.CUPS[k].id)}: ${esc(C(S.W[k].cup).n)}`) : '').join('')}</div></div>
-  <div class="s5" style="display:grid;gap:16px">${!S.fired && !(G.offers && G.offers.length) ? `<div class="card"><h3>${t('su.fin')}</h3>${finT(S.fin, S.bud)}<div class="row sp mt"><b class="cap">${t('u.tbud')}</b><b class="d" style="font-size:36px">${mon(S.bud)}</b></div><p class="sm mut">${t('su.find')}</p></div>` : ''}
+  <div class="s5" style="display:grid;gap:16px">${!S.fired && !(G.offers && G.offers.length) ? `<div class="card"><h3>${t('su.fin')}</h3>${finT(S.fin, S.bud)}<div class="row sp mt"><b class="cap">${t('u.tbud')}</b><b class="d ${S.bud < 0 ? 'dn' : ''}" style="font-size:36px">${mon(S.bud)}</b></div><p class="sm ${S.bud < 0 ? 'dn' : 'mut'}">${t(S.bud < 0 ? 'su.debt' : 'su.find')}</p></div>` : ''}
   ${!S.fired && q ? `<div class="cuph ${kc(q[0])}">${BIGEARS}<div><h2>${comp$(q[0])}</h2><p>${eqTxt(q)}</p></div></div>` : ''}
   ${S.cup ? `<div class="cuph dom">${TROPHY}<div><h2>${comp$(S.cup.id || 'FAC')}</h2><p>${S.cup.me === 'win' ? t('cu.won') : `${esc(t('cu.w', C(S.cup.w).n))}${S.cup.me && has('rd.' + S.cup.me) ? ' ' + t('cu.out', t('rd.' + S.cup.me)) : ''}`}</p></div></div>` : ''}
   <div class="card"><h3>${t('tp.g')}, ${esc(lgn(lk))}</h3>${S.g.map(x => row(`${esc(x.n)} <span class="mut sm">${esc(C(x.c).n)}</span>`, x.v)).join('')}</div>
@@ -13379,13 +13597,13 @@ function subPanel() {
 const mSub = () => modal(XB() + `<div class="bd">${subPanel()}</div>`);
 
 /* ---------- Dialoger ---------- */
-function modal(h) { if (!$('.ov')) MO = Date.now(); closeM(); const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div class="md" role="dialog" aria-modal="true">${h}</div>`; o.addEventListener('mousedown', e => { if (e.target === o && Date.now() - MO > 420) closeM(1); }); document.body.append(o); const c = o.querySelector('.chat'); if (c) c.scrollTop = 1e6; o.querySelector('button')?.focus({ preventScroll: true }); }
+function modal(h) { const y = $('.md') ? $('.md').scrollTop : 0; if (!$('.ov')) MO = Date.now(); closeM(); const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div class="md" role="dialog" aria-modal="true">${h}</div>`; o.addEventListener('mousedown', e => { if (e.target === o && Date.now() - MO > 420) closeM(1); }); document.body.append(o); const c = o.querySelector('.chat'); if (c) c.scrollTop = 1e6; o.querySelector('button')?.focus({ preventScroll: true }); if (y) o.firstChild.scrollTop = y; }
 function closeM(r) { document.querySelectorAll('.ov').forEach(x => x.remove()); if (r) { V.mo = null; if (V.scr === 'game') render(); } }
 const XB = () => `<button class="cx" data-a="cl" aria-label="${t('u.close')}">${ico('x')}</button>`;
 const pcard = p => { const c = C(p.c); return `<div class="pc" style="background:${c.c1};color:${on(c.c1)};border-bottom:6px solid ${c.c2}">${shirt(c)}<div style="padding-bottom:16px"><h2>${esc(p.n)}</h2><p>${posl(p.pos)}${p.alt.length ? ` (${p.alt.map(a => t('ps.' + a)).join(', ')})` : ''}</p><p>${flag(c.cc)} ${esc(c.n)}, ${esc(lgc(p.c))}</p><p>${nat(p.nat)}, ${t('u.yrs', E.age(p, G))}</p><div class="mt2">${rt(p.o)}</div></div></div>`; };
 const chat = l => `<div class="chat" aria-live="polite">${l.map(([w, , x]) => `<p class="${w === 1 ? 'u' : w === 2 ? 'q' : ''}">${esc(tr(x))}</p>`).join('')}</div>`;
-const offer = (v, mx, val, a, id, lab) => { const mn = v < 1 ? .05 : Math.max(.1, Math.round(v * 4) / 10), st = mx > 60 ? 1 : mx > 15 ? .5 : mx > 2 ? .1 : .05; return `<div class="mt"><label for="of">${lab}: <b class="d" id="ofv" style="font-size:34px">${mon(val)}</b></label><input type="range" id="of" min="${mn}" max="${Math.max(mn, mx)}" step="${st}" value="${val}"><div class="row wrap"><button class="btn g s" data-a="nud" data-v="-1" aria-label="−">−</button><button class="btn g s" data-a="nud" data-v="1" aria-label="+">+</button><button class="btn grow" data-a="${a}" data-v="${id}">${t('p.send')}</button></div></div>`; };
-const pati = (p, f) => `<div class="row sm mt2"><span style="width:84px">${t('p.pat')}</span><span class="grow">${bar(E.clamp(f ? 4 : p / 4.6 * 100, 4, 100), 25, 50)}</span></div>`;
+const offer = (v, mx, val, a, id, lab) => { const mn = v < .5 ? .01 : v < 1 ? .05 : Math.max(.1, Math.round(v * 4) / 10), st = mx > 60 ? 1 : mx > 15 ? .5 : mx > 2 ? .1 : mx > .6 ? .05 : .01; return `<div class="mt"><label for="of">${lab}: <b class="d" id="ofv" style="font-size:34px">${mon(val)}</b></label><input type="range" id="of" min="${mn}" max="${Math.max(mn, mx)}" step="${st}" value="${val}"><div class="row wrap"><button class="btn g s" data-a="nud" data-v="-1" aria-label="−">−</button><button class="btn g s" data-a="nud" data-v="1" aria-label="+">+</button><button class="btn grow" data-a="${a}" data-v="${id}">${t('p.send')}</button></div></div>`; };
+const pati = (p, f) => `<div class="row sm mt2"><span style="width:84px">${t('p.pat')}</span><span class="grow">${bar(E.clamp(f ? 4 : p / 6.3 * 100, 4, 100), 25, 50)}</span></div>`;
 function mPlayer(id) {
   const p = P(id); if (!p) return; V.mo = ['pl', id]; const mine = p.c === G.u, w = G.phase === 'window'; let act = '';
   if (w && !mine && !p.ln) {
@@ -13393,12 +13611,12 @@ function mPlayer(id) {
     act += `<p class="mt">${t('p.int')} <b class="${I2[1]}">${t(I2[0])}</b></p>`;
     if (d && d.s === 'done') act += `<p>${t('p.yours')}</p>`; else if (i < 35 && !(d && d.s === 'fee')) act += `<p class="mut">${p.left === G.y ? t('p.sold') : t('p.nope', esc(last(p.n)), esc(me().n))}</p>`;
     else if (d && d.s === 'off') act += chat(d.log) + `<p class="dn">${t('p.over')}</p>`;
-    else if (d && d.s === 'fee') act += chat(d.log) + `<div class="row sp mt"><span>${t('p.tot', mon(d.fee + d.bon), mon(G.bud))}</span><button class="btn" data-a="done" data-v="${id}">${t('p.sign')}</button></div>`;
+    else if (d && d.s === 'fee') act += feeSec(p, d);
     else { const v = E.value(p, G); act += (d ? chat(d.log) + pati(d.pat, d.fin) : '') + (G.bud < v * .4 ? `<p class="dn">${t('p.poor')}</p>` : offer(v, Math.min(G.bud, Math.max(v * 3, d ? d.ask * 1.1 : 0)), E.rn(Math.min(G.bud, d ? V.of && V.ofp === id ? V.of : v : v)), 'off', id, t('p.bid'))); } }
   }
   if (!mine && G.phase !== 'draft') act += `<div class="row wrap mt"><button class="btn g s" data-a="wat" data-v="${id}">${G.watch.includes(id) ? `<span class="stf">${ico('star')}</span>${t('p.unw')}` : ico('star') + t('p.wat')}</button></div>`;
   if (!mine && p.ln && p.ln.o === G.u) act = lentInfo(p); if (mine) act = p.ln ? lnInfo(p) : `<div class="row wrap mt">${w ? `<button class="btn s ${G.win.list.includes(id) ? '' : 'k'}" data-a="list" data-v="${id}">${t(G.win.list.includes(id) ? 'p.unl' : 'p.list')}</button><button class="btn g s" data-a="rel" data-v="${id}">${t('p.rel')}</button>${V.ou === id || E.outTalk(G, p) ? '' : `<button class="btn g s" data-a="oask" data-v="${id}">${t('lo.out')}</button>`}` : ''}</div>${w && (V.ou === id || E.outTalk(G, p)) ? outSec(p) : ''}`;
-  modal(XB() + pcard(p) + `<div class="bd"><div class="kv"><div><b>${mon(E.value(p, G))}</b>${t('u.mv')}</div><div><b>${mon(E.wage(p))}</b>${t('p.wage')}</div>${mine ? `<div><b>${pct(p.mor / 100)}</b>${t('p.mor')}</div><div><b>${pct(p.fit / 100)}</b>${t('s.fit')}</div>` : ''}</div><p class="mt2">${pot(p)}${p.inj ? `. <b class="dn">${t('s.inj', Math.ceil(p.inj))}</b>` : ''}</p>${p.e ? `<p class="sm mut">${t(p.e === 2 ? 'p.est2' : 'p.est')}</p>` : ''}
+  modal(XB() + pcard(p) + `<div class="bd"><div class="kv"><div><b>${mon(E.value(p, G))}</b>${t('u.mv')}</div><div><b>${mon(E.wage(p))}</b>${t('p.wage')}</div>${mine ? `<div><b>${pct(p.mor / 100)}</b>${t('p.mor')}</div><div><b>${pct(p.fit / 100)}</b>${t('s.fit')}</div>` : ''}</div><p class="mt2">${pot(p)}${w && mine && p.up ? `. <b class="${p.up > 0 ? 'up' : 'dn'}">${p.up > 0 ? '+' : '−'}${dec(Math.abs(p.up))}</b> ${whyT(p)}` : ''}${p.inj ? `. <b class="dn">${t('s.inj', Math.ceil(p.inj))}</b>` : ''}</p>${p.e ? `<p class="sm mut">${t(p.e === 2 ? 'p.est2' : 'p.est')}</p>` : ''}
   <div class="at mt">${[0, 1, 2, 3, 4, 5].map(i => { const v = E.clamp((p.s[i] - 20) / 7.6, 1, 10); return `<div><div class="row sp sm"><span>${t('at.' + i)}</span><b>${dec(v)}</b></div>${bar(v * 10, 45, 62)}</div>`; }).join('')}</div>
   <p class="mt sm">${p.st.ap ? t(w && !E.mid(G) ? 'p.lasts' : 'p.this', p.st.ap, p.st.g, p.st.a, dec(avr(p), 2)) : t('p.noap')}${p.st.cg ? ' ' + t('p.cg', p.st.cg) : ''}</p>${act}</div>`);
 }
@@ -13439,13 +13657,13 @@ const A = {
   // Ett klick markerar och byter. Dubbelklick visar spelaren, och bytet som första klicket kan ha gjort tas tillbaka.
   slot: v => { v = +v; const x = me().tac.xi; if (twice(x[v])) return; if (typeof V.sel === 'number') { const s = V.sel; if (s !== v) editXI(x => { [x[s], x[v]] = [x[v], x[s]]; }); V.sel = null; } else if (V.sel) { const id = +V.sel.slice(1); editXI(x => { x[v] = id; }); V.sel = null; } else V.sel = v; render(); },
   bench: v => { const p = P(v); if (twice(+v)) return; if (!E.avail(p)) return toast(t('s.cant', p.n)); if (typeof V.sel === 'number') { const s = V.sel; editXI(x => { x[s] = +v; }); V.sel = null; } else V.sel = V.sel === 'b' + v ? null : 'b' + v; render(); },
-  ...A6, pl: v => { V.lo = V.tab === 'marknad' && V.ms === 'lan' && G.phase === 'window' ? 1 : 0; V.lnw = V.lnp = 1; mPlayer(+v); }, cl: () => closeM(1),
+  ...A6, pl: v => { V.lo = V.tab === 'marknad' && V.ms === 'lan' && G.phase === 'window' ? 1 : 0; V.lnw = V.lnp = 1; V.spl = 0; mPlayer(+v); }, cl: () => closeM(1),
   so: v => { V.out = v ? +v : null; mSub(); }, si: v => { E.sub(G, M, M.us, V.out, +v); snd('sub'); V.out = null; mSub(); },
   summer: () => { delete G.offers; me().tac.pref = null; E.openWindow(G); V.ms = 'bud'; V.lk = null; save(); go('game', 'hem'); }, job: v => { E.takeJob(G, v); me().tac.pref = null; G.offers = []; save(); render(); window.scrollTo(0, 0); },
   week: () => { const o = G.win.bids.filter(b => b.s === 'open').length, l = G.win.wk === E.winN(G), m = E.mid(G); if (o || l) ask(t(l ? 'q.close' : 'q.week'), `${o ? t('q.un', o) + ' ' : ''}${l ? t(m || !SET.mid ? 'q.closed' : 'q.closem') : ''}`, 'week2', t(l ? m ? 'h.sea2' : 'u.start' : 'm.nextw')); else A.week2(); },
   week2: () => { closeM(); E.nextWeek(G); V.lk = null; save(); if (G.phase === 'season') go('game', 'hem'); else { render(); const n = G.win.bids.filter(b => b.s === 'open').length; toast(t(n ? 'm.wkn' : 'm.wk0', G.win.wk, n)); } },
   bid: v => { V.of = 0; mBid(v); }, bok: v => { const b = G.win.bids.find(x => x.id == v), e = E.bidAccept(G, b); if (e) return toast(e); snd('cash'); save(); mBid(v); toast(t('b.done', b.n, mon(b.of))); }, bno: v => { E.bidReject(G, G.win.bids.find(x => x.id == v)); save(); mBid(v); }, bct: v => { const b = G.win.bids.find(x => x.id == v); V.of = +$('#of').value; V.ofp = 'b' + v; const e = E.bidCounter(G, b, V.of); if (e) toast(e); save(); mBid(v); },
-  off: v => { V.of = +$('#of').value; V.ofp = +v; const e = E.buyOffer(G, P(v), V.of); if (e) toast(e); save(); mPlayer(+v); }, done: v => { const p = P(v), e = E.buyDone(G, p); if (e) return toast(e); snd('cash'); save(); mPlayer(+v); toast(t('p.done', p.n, me().n)); },
+  off: v => { V.of = +$('#of').value; V.ofp = +v; const e = E.buyOffer(G, P(v), V.of); if (e) toast(e); save(); mPlayer(+v); }, done: v => { const p = P(v), e = E.buyDone(G, p, V.spl); if (e) return toast(e); snd('cash'); save(); mPlayer(+v); toast(t('p.done', p.n, me().n)); },
   wat: v => { const l = G.watch, i = l.indexOf(+v); i < 0 ? l.push(+v) : l.splice(i, 1); save(); mPlayer(+v); toast(t(i < 0 ? 'p.wadd' : 'p.wrem')); },
   nud: v => { const r = $('#of'); v > 0 ? r.stepUp() : r.stepDown(); $('#ofv').textContent = mon(+r.value); }, list: v => { const l = G.win.list, i = l.indexOf(+v); i < 0 ? l.push(+v) : l.splice(i, 1); save(); mPlayer(+v); toast(t(i < 0 ? 'p.ladd' : 'p.lrem')); },
   rel: v => { V.rl = +v; ask(t('q.rel', P(v).n), t('q.reld'), 'rel2', t('p.rel'), 'red'); }, rel2: () => { const e = E.release(G, P(V.rl)); closeM(); if (e) toast(e); save(); render(); },
