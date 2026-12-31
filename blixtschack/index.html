@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Blixtschack</title>
+<meta name="claude:search" content="Schackspel på svenska för två personer på mobilen, med superkrafter som blixt, flodvåg och meteor, elva twistar och ett underläge som hjälper den svagare spelaren. Spelas på samma mobil, på varsin mobil eller mot datorn. Tecknad stormig stil i petrolblått med stora runda pjäser. Schackvariant, power chess, chess with superpowers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Schack med superkrafter, twistar och underläge. För två på samma mobil eller varsin.">
+<meta name="theme-color" content="#0f4a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Blixtschack">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home" class="screen"></main>
+<main id="setup" class="screen" hidden></main>
+<main id="codex" class="screen" hidden></main>
+<main id="game" hidden>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <header id="top"></header>
+  <section id="pT" class="pl"></section>
+  <div id="stage"><div id="board"><div id="sqs"></div><div id="tiles"></div><div id="men"></div></div></div>
+  <section id="pB" class="pl"></section>
+  <div id="say" role="status" aria-live="polite"></div>
+  <div id="tray"></div>
+  <nav id="acts"></nav>
+  <div id="shout" aria-hidden="true"></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Spelet behöver JavaScript.</noscript>
+<script src="engine.js"></script>
+<script src="bot.js"></script>
+<script src="pieces.js"></script>
+<script src="fx.js"></script>
+<script src="net.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

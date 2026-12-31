@@ -41,3 +41,18 @@ All sounds are real recordings from Freesound, free to use under Creative Common
 - Penalty kick: [soccer ball kick 2 edit](https://freesound.org/s/816823/) by Luisa_Sanchez
 - Transfers: [coins 05](https://freesound.org/s/336571/) by Anthousai
 - Wins and trophies: [Millerntor Stadium Crowd Reaction Goal](https://freesound.org/s/829455/) by itmightgetloud
+
+## Blixtschack
+
+This repository also holds a second game: chess with superpowers, for two players on a phone. It lives in the folder [`blixtschack/`](blixtschack/) and is in Swedish.
+
+**Spela: https://f7dpmgb8jy-max.github.io/random-eleven/blixtschack/**
+
+- 30 krafter, till exempel blixt, flodvåg, meteor, mina, teleport och tidsresa
+- Elva twistar, till exempel krympande bräde, oväder, portaler och fallskärm
+- Underläge: välj vem som ska få hjälp, ta bort pjäser för den andra och ge krafter, extraliv, tips med mera
+- Spela på samma mobil, på varsin mobil eller mot datorn
+
+Mappen måste vara hel för att spelet ska fungera, men inget behöver byggas. Testerna körs med `node --test blixtschack/test/*.test.js`.
+
+På varsin mobil kopplas ni ihop direkt med varandra. [PeerJS](https://peerjs.com) (MIT) öppna server används bara för att mobilerna ska hitta varandra. Typsnitten är Lilita One och Figtree (SIL Open Font License). Pjäser, ikoner och ljud är gjorda för spelet.
