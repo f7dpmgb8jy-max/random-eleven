@@ -1,36 +1,66 @@
+<p align="center">
+  <a href="https://f7dpmgb8jy-max.github.io/random-eleven/"><img src="images/preview.png" alt="Random Eleven: you get a random squad. Good luck. Play free in your browser." width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://f7dpmgb8jy-max.github.io/random-eleven/"><img src="images/play.png" alt="Play in your browser" height="58"></a>
+  &nbsp;
+  <a href="https://github.com/f7dpmgb8jy-max/random-eleven/archive/refs/heads/main.zip"><img src="images/download.png" alt="Download" height="58"></a>
+</p>
+
+<p align="center">Free. Works on phone and computer. No download needed, no account, no ads.</p>
+
 # Random Eleven
 
-A football season simulator for phone and computer. You get a random squad and take it as far as you can, season after season. It is meant to be quite hard.
+A football manager where you don't choose your players. Every position is drawn at random from the clubs in your league, and then you have to survive the season with what you got. It is meant to be quite hard.
 
-**Play now: https://f7dpmgb8jy-max.github.io/random-eleven/**
+![Drawing a squad and playing through the first matches of a season](images/gameplay.gif)
 
-- 228 clubs in six countries: England, Spain, Italy, Germany, France and Sweden, with two divisions in each
+## What you do
+
+1. **Draw your squad.** Eighteen players, three redraws.
+2. **Play the season.** A whole season takes a few minutes. Pause when you want to change the team.
+3. **Deal with the result.** Win trophies, get promoted, get relegated or get sacked.
+4. **Build for next year.** Haggle over transfers, talk clubs into loans and sell players if the money runs out.
+
+| ![A squad drawn at random](images/squad.png) | ![A league match with the live table](images/season.png) |
+|---|---|
+| ![Haggling over the price of a player](images/transfers.png) | ![The club's home page before a match](images/club.png) |
+
+## What's in it
+
+- 344 clubs in six countries: England, Spain, Italy, Germany, France and Sweden, with two divisions in each and four in Sweden
 - Domestic cups, Champions League, Europa League and Conference League, with qualifying rounds
-- Buy, sell and loan players, in the summer and in a window halfway through the season
-- Up to five loan players at once, if you can talk their clubs into it
-- Players improve or decline depending on their own season, the team's season, playing time and age
+- A club builder: move a club to another league, change its kit, remove or add players, or create your own
+- An option to play without being sacked
+- Transfers and loans, in the summer and in a window halfway through the season
+- Players who improve or decline depending on their season, the team's season, playing time and age
 - A budget that swings with your results, from big bonuses down to below zero
 - Pre-season friendlies, derbies and a trophy room
-- In English, Spanish and Swedish
+- English, Spanish and Swedish
 
-The game runs in the browser. There is nothing to install and no account to create. It is saved in the browser you play in. Under **Club** you can create a save code and move your game to another device.
+Your game is saved in the browser you play in. Under **Club** you can create a save code and move your game to another device.
+
+## Tell me what you think
+
+Was it too hard, too easy or about right? Did something break? [Open an issue](https://github.com/f7dpmgb8jy-max/random-eleven/issues) and tell me. If you like the game, a star helps other people find it.
 
 ## Get your own copy
 
-The whole game is one file, `index.html`. The other files are the icon for your phone's home screen.
+The whole game is one file, `index.html`.
 
-- **Play on your computer:** download `index.html` and double-click it.
+- **Play from your computer:** press **Download** above, unzip the file and double-click `index.html`.
 - **Host your own:** press **Fork** here on GitHub. In your copy, go to **Settings → Pages**, choose the `main` branch and save. After a minute or so you have your own link.
 
 ## På svenska
 
-Random Eleven är ett fotbollsspel för mobil och dator. Du får ett slumpat lag och ska ta det så långt du kan, säsong efter säsong. Öppna länken ovan för att spela. Språket byter du till svenska i inställningarna.
+Random Eleven är ett fotbollsspel för mobil och dator. Du får ett slumpat lag och ska ta det så långt du kan, säsong efter säsong. **[Spela direkt i webbläsaren](https://f7dpmgb8jy-max.github.io/random-eleven/)**, du behöver inte ladda ner något. Du byter till svenska på startsidan.
 
-Vill du ha en egen version laddar du ner `index.html` och dubbelklickar på den. Vill du lägga ut den själv trycker du på **Fork**, går till **Settings → Pages** i din kopia, väljer grenen `main` och sparar.
+Vill du ha en egen version trycker du på **Download** högst upp, packar upp filen och dubbelklickar på `index.html`. Vill du lägga ut den själv trycker du på **Fork**, går till **Settings → Pages** i din kopia, väljer grenen `main` och sparar.
 
 ## About the content
 
-This is an unofficial hobby project. It has no connection to EA, UEFA, the leagues, the clubs or the players. Names of clubs, players and competitions belong to their owners. Player ratings are based on EA Sports FC 27, and the market values are the game's own estimates.
+This is an unofficial hobby project, and the code was written with AI (Claude). It has no connection to EA, UEFA, the leagues, the clubs or the players. Names of clubs, players and competitions belong to their owners. Player ratings are based on EA Sports FC 27. Ratings in Ettan and Division 2, and for other players EA does not cover, are the game's own estimates, and so are the market values. Some clubs in the lower Swedish leagues have invented players, because no complete squad was published. The game says so on each player's page.
 
 ## Sounds
 
