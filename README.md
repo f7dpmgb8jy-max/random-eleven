@@ -29,14 +29,18 @@ A football manager where you don't choose your players. Every position is drawn 
 
 ## What's in it
 
-- 344 clubs in six countries: England, Spain, Italy, Germany, France and Sweden, with two divisions in each and four in Sweden
+- 892 clubs in six countries: England, Spain, Italy, Germany, France and Sweden, with two divisions in each
+- All of Swedish football from Allsvenskan down to Division 4: six levels, 56 leagues and 696 clubs, set up for the 2027 season
 - Domestic cups, Champions League, Europa League and Conference League, with qualifying rounds
+- Svenska Cupen in the format that starts with the 2027 qualifying: 23 district qualifiers, two national rounds, eight groups and a knockout stage. A Division 4 club can go all the way
+- Amateur football at the bottom: most players in Division 4 and the weaker third of Division 3 play for free. They cost no fee, but they are hard to convince. If you are below their club in the table they will hardly listen, and distance, rivals, family and loyalty count too
+- More than 26,000 players, and every club has the same squad each time you start a new career
 - A club builder: move a club to another league, change its kit, remove or add players, or create your own
 - An option to play without being sacked
 - Transfers and loans, in the summer and in a window halfway through the season
 - Players who improve or decline depending on their season, the team's season, playing time and age
 - A budget that swings with your results, from big bonuses down to below zero
-- Pre-season friendlies, derbies and a trophy room
+- Pre-season friendlies, hundreds of derbies from the big city rivals to the village next door, and a trophy room
 - English, Spanish and Swedish
 
 Your game is saved in the browser you play in. Under **Club** you can create a save code and move your game to another device.
@@ -60,7 +64,7 @@ Vill du ha en egen version trycker du på **Download** högst upp, packar upp fi
 
 ## About the content
 
-This is an unofficial hobby project, and the code was written with AI (Claude). It has no connection to EA, UEFA, the leagues, the clubs or the players. Names of clubs, players and competitions belong to their owners. Player ratings are based on EA Sports FC 27. Ratings in Ettan and Division 2, and for other players EA does not cover, are the game's own estimates, and so are the market values. Some clubs in the lower Swedish leagues have invented players, because no complete squad was published. The game says so on each player's page.
+This is an unofficial hobby project, and the code was written with AI (Claude). It has no connection to EA, UEFA, the leagues, the clubs or the players. Names of clubs, players and competitions belong to their owners. Player ratings are based on EA Sports FC 27. Ratings in the lower Swedish leagues, and for other players EA does not cover, are the game's own estimates, and so are the market values. In the Swedish leagues, real players are only included if a public source shows that they are at least 18. The rest are invented: many in Division 2, most in Division 3 and nearly all in Division 4, where a handful of well-known names such as John Guidetti play for the clubs they have joined in public. Which players are paid, and how much, is the game's own estimate. Each player's page shows whether the player is invented. Some Division 4 groups for 2027 were not published yet, so they are worked out from the 2026 tables. Kit colours and ground sizes for the smallest clubs are estimates. In Svenska Cupen, the spring 2027 groups are the real ones. How the 56 qualifying places are shared between the districts, the dates of the district rounds and the prize money are estimates.
 
 ## Sounds
 
