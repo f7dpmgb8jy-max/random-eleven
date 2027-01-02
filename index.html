@@ -281,6 +281,9 @@ tr.me .ar{color:#17170c}.pl.sel.bad .nb{background:var(--yel);color:#17170c}.car
 .cq{list-style:none;margin:0;padding:0}.cq li{--q:#b9c4b4;position:relative;display:grid;gap:1px;padding:0 0 15px 32px}.cq li:before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;box-sizing:border-box;border:3px solid var(--q);background:var(--chalk);z-index:1}.cq li:after{content:"";position:absolute;left:10px;top:17px;bottom:-5px;width:2px;background:var(--q)}.cq li:last-child{padding-bottom:0}.cq li:last-child:after{display:none}
 .cq span{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.cq small{color:var(--mut);font-size:13.5px}.cq em{font-style:normal;font-size:15px;color:var(--mut)}.cq em b{color:var(--ink);font:800 19px/1 var(--disp)}
 .cq .ok{--q:var(--grn)}.cq .ok:before{background:var(--grn)}.cq .ut{--q:var(--red)}.cq .ut:before{background:var(--red)}.cq .nu{--q:#17170c}.cq .nu:before{background:var(--yel)}.cq .nu em{color:var(--ink);font-weight:700}.cq .mal:before{border-radius:3px;transform:rotate(45deg)}
+/* Prisrutan */
+.ofr{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:8px;margin-top:6px}.ofr .btn{padding:0;font-size:26px;line-height:1}.ofr input{text-align:center;font:800 28px/1 var(--disp);min-height:54px;padding:4px 6px}.ofx>label{font-weight:700}.ofx input[type=range]{margin-top:4px}#ofc.dn{font-weight:700}
+body:has(.ov) .toast{top:14px;bottom:auto}
 
 </style>
 <div id="app"></div>
@@ -15023,7 +15026,7 @@ Andorra:Àlex Biel Eric Guillem Marc Pol:Casals Ferrer Montaner Puig Serra Vila`
     d.log.push([0, null, ['ln.yes', s.n]]); return '';
   }
   function loanOffer(G, p, fee, w, pt) { // w och pt är index i LOAN.wg och LOAN.pt
-    const d = loanTalk(G, p); fee = rn(fee); if (!d || d.s !== 'neg') return ['e.lno']; if (fee > G.bud) return ['e.bud']; d.log.push([1, fee, ['ln.my', { m: fee }, Math.round(LOAN.wg[w] * 100), Math.round(LOAN.pt[pt] * 100)]]); d.my = [fee, w, pt];
+    const d = loanTalk(G, p); fee = ex(fee); if (!d || d.s !== 'neg') return ['e.lno']; if (fee > G.bud) return ['e.bud']; d.log.push([1, fee, ['ln.my', { m: fee, x: 1 }, Math.round(LOAN.wg[w] * 100), Math.round(LOAN.pt[pt] * 100)]]); d.my = [fee, w, pt];
     const bad = []; if (fee < d.fee * .97) bad.push(fee < d.fee * .5 ? 'ln.n.fee2' : 'ln.n.fee'); if (w < d.w) bad.push('ln.n.wage'); if (pt < d.pt) bad.push('ln.n.pt');
     if (!bad.length) { d.s = 'ok'; d.log.push([0, fee, ['ln.ok', G.C[p.c].n, p.n]]); return ''; }
     if (--d.pat <= 0) { d.s = 'no'; d.log.push([0, null, ['ln.off', G.C[p.c].n]]); return ''; } d.log.push([0, null, [pick(bad)]]); if (d.pat === 1) d.log.push([0, null, ['ln.lastc']]); return '';
@@ -15493,6 +15496,7 @@ seAKA:Viktor Welander|Sweden|CM||51|200006*`;
 
 
   /* ---------- Sommar: utveckling, upp- och nedflyttning, fönster ---------- */
+  const ex = v => Math.round(v * 1e7) / 1e7, mx$ = v => ({ m: v, x: 1 }); // belopp som spelaren själv har valt visas och räknas exakt
   const m$ = v => ({ m: v }); // belopp i texter, valutan väljs i gränssnittet
   const ybase = (G, c) => { const r = G.C[c].rep; return c === G.u && G.C[c].cc === 'EN' ? 62.5 : r < 56 ? 53.5 + (r - 56) * 1.1 : 62.5 + (r - 74) * (r < 74 ? .5 : .25); };
   function anchors(G) { // varje ligas ursprungliga nivåer, så att ligorna behåller sin karaktär över många år
@@ -15557,10 +15561,10 @@ seAKA:Viktor Welander|Sweden|CM||51|200006*`;
     if (!b.fin && !b.back && chance(.38) && G.win.wk < winN(G)) b.ret = G.win.wk + 1;
   }
   function bidCounter(G, b, ask) {
-    ask = rn(ask); b.log.push([1, ask, ['b.ask', m$(ask)]]); if (ask <= b.of) { return bidAccept(G, b); }
+    ask = ex(ask); b.log.push([1, ask, ['b.ask', mx$(ask)]]); if (ask <= b.of) { return bidAccept(G, b); }
     const q = ask / b.max, say = t => b.log.push([0, b.of, t]);
     if (b.fin) { b.s = 'off'; b.log.push([0, null, ['b.finoff', b.by]]); return; }
-    if (q <= 1 && chance(.3 + .7 * (1 - (ask - b.of) / Math.max(Math.min(.05, b.max * .05), b.max - b.of)))) { b.of = ask; b.log.push([0, ask, ['b.yes', b.by, m$(ask)]]); b.deal = 1; return; }
+    if (q <= 1 && chance(.3 + .7 * (1 - (ask - b.of) / Math.max(Math.min(.05, b.max * .05), b.max - b.of)))) { b.of = ask; b.log.push([0, ask, ['b.yes', b.by, mx$(ask)]]); b.deal = 1; return; }
     b.pat -= q <= 1 ? .9 : q <= 1.15 ? 1.1 : q <= 1.4 ? 1.7 : 2.8;
     const to = q <= 1 ? b.of + (ask - b.of) * rnd(.35, .65) : b.of + (b.max - b.of) * (q <= 1.15 ? rnd(.4, .75) : q <= 1.4 ? rnd(.1, .3) : 0), nw = Math.max(b.of, rn(Math.min(b.max, to))), up = nw > b.of; b.of = nw;
     if (b.pat <= 0) { if (q > 1.4 && chance(.6)) { b.s = 'off'; b.log.push([0, null, ['b.off', b.by]]); return; } b.fin = 1; say(['b.last', m$(b.of)]); return; }
@@ -15581,11 +15585,11 @@ seAKA:Viktor Welander|Sweden|CM||51|200006*`;
     const min = Math.max(low$, v * m); return W.ask[p.id] = { min, ask: rn(min * rnd(1.12, 1.3)), pat: rnd(4, 6.4), s: 'new', log: [], v };
   }
   function buyOffer(G, p, of) {
-    if (p.ln || isFree(G, p)) return ['e.lno']; const d = deal(G, p), c = G.C[p.c], q = of / d.min; of = rn(of); if (G.C[G.u].sq.length >= 32) return ['e.full']; if (of > G.bud) return ['e.bud']; d.log.push([1, of, ['b.my', m$(of)]]);
-    const ok = x => { d.s = 'fee'; d.fee = x; const i = interest(G, p); d.bon = signOn(G, p, x, i); d.spl = d.bon >= .005 && chance(i > 65 ? .6 : i > 50 ? .42 : .25) ? 1 : 0; d.bt = 0; d.log.push([0, x, ['b.fee', c.n, m$(x), p.n, m$(d.bon)]]); if (d.spl) d.log.push([0, null, ['b.spl', p.n]]); };
-    if (of >= d.ask || (q >= 1 && chance(.45 + .55 * (of - d.min) / Math.max(Math.min(.05, d.min * .05), d.ask - d.min)))) { ok(of); return ''; }
+    if (p.ln || isFree(G, p)) return ['e.lno']; const d = deal(G, p), c = G.C[p.c], q = of / d.min; of = ex(of); if (G.C[G.u].sq.length >= 32) return ['e.full']; if (of > G.bud) return ['e.bud']; d.log.push([1, of, ['b.my', mx$(of)]]);
+    const ok = x => { d.s = 'fee'; d.fee = x; const i = interest(G, p); d.bon = signOn(G, p, x, i); d.spl = d.bon >= .005 && chance(i > 65 ? .6 : i > 50 ? .42 : .25) ? 1 : 0; d.bt = 0; d.log.push([0, x, ['b.fee', c.n, mx$(x), p.n, m$(d.bon)]]); if (d.spl) d.log.push([0, null, ['b.spl', p.n]]); };
+    if (of >= d.ask * .985 || (q >= 1 && chance(.45 + .55 * (of - d.min) / Math.max(Math.min(.05, d.min * .05), d.ask - d.min)))) { ok(of); return ''; }
     if (d.fin) { d.s = 'off'; d.log.push([0, null, ['b.stop', c.n]]); return ''; }
-    d.pat -= q >= 1 ? .8 : q >= .85 ? 1 : q >= .65 ? 1.6 : 2.7; const k = q >= 1 ? rnd(.3, .55) : q >= .85 ? rnd(.2, .42) : q >= .65 ? rnd(.05, .16) : -.06; d.ask = rn(Math.max(rn(d.ask - (d.ask - d.min) * k), of + Math.max(low$, of < 1 ? Math.min(.05, of * .08) : .1)));
+    d.pat -= q >= 1 ? .8 : q >= .85 ? 1 : q >= .65 ? 1.6 : 2.7; const k = q >= 1 ? rnd(.3, .55) : q >= .85 ? rnd(.2, .42) : q >= .65 ? rnd(.05, .16) : -.06; const na = Math.max(rn(d.ask - (d.ask - d.min) * k), of + Math.max(low$ * .1, of < 1 ? Math.min(.05, of * .08) : .1)); d.ask = rn(na) > of ? rn(na) : ex(na); // säljaren kan aldrig begära mindre än du redan har bjudit
     if (d.pat <= 0) { if (q < .65) { d.s = 'off'; d.log.push([0, null, ['b.insult', c.n]]); return ''; } d.fin = 1; d.log.push([0, d.ask, ['b.final', m$(d.ask)]]); return ''; }
     d.s = 'neg'; d.log.push([0, d.ask, [q < .65 ? 'b.unser' : 'b.neg.' + ri(0, 2), m$(d.ask)]]); return '';
   }
@@ -16200,6 +16204,12 @@ q.closed|After this you cannot buy or sell until next summer.|Después no podrá
 q.rel|Release {0}?|¿Dar la baja a {0}?|Släppa {0}?
 q.reld|The player leaves for free and does not come back.|El jugador se va gratis y no vuelve.|Spelaren lämnar gratis och kommer inte tillbaka.
 p.send|Send|Enviar|Skicka
+p.sendm|Send {0}|Enviar {0}|Skicka {0}
+p.mill|{0} million|millones de {0}|miljoner {0}
+p.cap|You have {0} to spend.|Tienes {0} para gastar.|Du har {0} att handla för.
+p.match|Offer {0}|Ofrecer {0}|Bjud {0}
+p.less|Lower|Bajar|Sänk
+p.moreb|Raise|Subir|Höj
 p.pat|Patience|Paciencia|Tålamod
 p.buy|Buy|Fichar|Köp
 p.int|Interest in joining:|Interés en venir:|Lust att komma:
@@ -16825,14 +16835,14 @@ function loanSec(p) { // lånedelen i spelarkortet
   const W = E.loanW(G), d = E.loanTalk(G, p), id = p.id, v = E.value(p, G), b = d ? `<div class="mt2">${chat(d.log)}</div>` : '';
   if (d && d.s === 'ok') return b + `<div class="row sp wrap mt"><span class="grow" style="min-width:190px">${t('ln.deal', mon(d.my[0]), pct(E.LOAN.wg[d.my[1]]), pct(E.LOAN.pt[d.my[2]]))}</span><button class="btn" data-a="ldone" data-v="${id}">${t('ln.sign')}</button></div>`;
   if (d && d.s === 'neg') {
-    const w = V.lnw ?? 1, q = V.lnp ?? 1, x = Math.max(.05, v * .15), pat = `<div class="row sm mt2"><span style="width:84px">${t('p.pat')}</span><span class="grow">${bar(d.pat / 3 * 100, 40, 70)}</span></div>`; if (G.bud < Math.max(.05, x * .4)) return b + pat + `<p class="dn mt2">${t('p.poor')}</p>`;
-    return `${b}${pat}<p class="mt mb2"><b>${t('ln.w')}</b></p>${seg(E.LOAN.wg.map((g, i) => [i, pct(g)]), w, 'lnw', t('ln.w'))}<p class="mt mb2"><b>${t('ln.pt')}</b></p>${seg(E.LOAN.pt.map((g, i) => [i, `${t('ln.p' + i)} ${pct(g)}`]), q, 'lnp', t('ln.pt'))}<p class="sm mut mt2">${t('ln.ptd')}</p>${offer(x, Math.min(G.bud, Math.max(.1, v * .3)), E.rn(Math.min(G.bud, V.of && V.ofp === 'l' + id ? V.of : v * .06)), 'loff', id, t('ln.fee'))}`;
+    const w = V.lnw ?? 1, q = V.lnp ?? 1, pat = `<div class="row sm mt2"><span style="width:84px">${t('p.pat')}</span><span class="grow">${bar(d.pat / 3 * 100, 40, 70)}</span></div>`; if (G.bud <= 0) return b + pat + `<p class="dn mt2">${t('p.poor')}</p>`;
+    return `${b}${pat}<p class="mt mb2"><b>${t('ln.w')}</b></p>${seg(E.LOAN.wg.map((g, i) => [i, pct(g)]), w, 'lnw', t('ln.w'))}<p class="mt mb2"><b>${t('ln.pt')}</b></p>${seg(E.LOAN.pt.map((g, i) => [i, `${t('ln.p' + i)} ${pct(g)}`]), q, 'lnp', t('ln.pt'))}<p class="sm mut mt2">${t('ln.ptd')}</p>${offer({ v: v * .06, min: 0, max: v * .3, cap: G.bud, val: V.ofp === 'l' + id ? V.of : Math.min(G.bud, v * .06), key: 'l' + id, a: 'loff', id, lab: t('ln.fee') })}`;
   }
   if (d && !E.loanCan(G, p)) return b + `<p class="sm mut mt2">${d.again ? t('ln.again', d.again) : t('ln.final')}</p>`;
   const R = E.loanReq(G, p), ok = R.every(x => x[1]), m = LMO(E.loanMood(G, p));
   return `${b}<p class="mt"><b>${t('ln.need')}</b></p><ul class="rq">${R.map(([k, y]) => `<li class="${y ? 'y' : 'n'}">${t('lq.' + k, E.LOAN.max)}</li>`).join('')}</ul>${ok ? `<p>${t('ln.ch')} <b class="${m[1]}">${t(m[0])}</b></p>` : ''}<div class="row wrap mt2"><button class="btn" data-a="lask" data-v="${id}" ${ok && W.lq ? '' : 'disabled'}>${t('ln.askb')}</button><span class="sm mut">${t(W.lq ? 'ln.try1' : 'ln.try0', W.lq)}</span></div>`;
 }
-const keepFee = () => { const x = $('#of'); if (x) { V.of = +x.value; V.ofp = 'l' + V.mo[1]; } };
+const keepFee = () => {}; // beloppet ligger redan i V.of
 const A6 = {
   plo: v => { V.lo = +v; mPlayer(V.mo[1]); }, lnw: v => { keepFee(); V.lnw = +v; mPlayer(V.mo[1]); }, lnp: v => { keepFee(); V.lnp = +v; mPlayer(V.mo[1]); },
   lask: v => { const e = E.loanAsk(G, P(v)); if (e) return toast(e); save(); mPlayer(+v); },
@@ -17147,6 +17157,34 @@ function cupCard() {
 // panelen bredvid matchen
 const cupMini = () => { const K = G.cup, Q = G.cuq, gi = E.cupGi(G); return K.g && K.r < 3 ? cgOrd().map(i => `<h4 class="mt2">${t('u.grp')} ${i + 1}</h4>${tableHTML(E.cupTab(G, i), zG, { mini: 1 })}`).join('') : K.g && Q && (K.w || gi < 0 || K.out !== null) && qIn(G.u) >= 0 ? `<p class="sm mut">${t('cu.qy', Q.y + 1)}</p>${qPath()}` : bracket(cupD().id, { mini: 1 }); };
 const cqTxt = s => !s ? '' : ' ' + (s === 'in' ? t('cu.in', G.sum.y + 1) : t('cu.qout', t('rd.' + s)));
+
+/* ---------- Prisrutan: köp, försäljning och lån ----------
+   Beloppet finns på ett ställe, V.of (miljoner pund). Rutan, reglaget och knapparna ändrar det, och precis det beloppet skickas. */
+let OF = null; const ofR = () => (CUR[SET.cur] || CUR.gbp)[1] * 1e6;
+function monX(v) { // exakt belopp: hela kronor eller pund under en miljon, annars upp till tre decimaler
+  const c = Math.round(Math.abs(v) * ofR()), s = curS(), pre = SET.cur !== 'sek' && SET.lang !== 'es'; if (c < 1e6) { const n = c.toLocaleString(loc(), { useGrouping: true }); return pre ? s + n : n + ' ' + s; }
+  const n = trim0(dec(c / 1e6, 3)), u = SET.lang === 'sv' ? SET.cur === 'sek' ? ' mkr' : ' mn' : SET.lang === 'es' ? ' M ' + s : SET.cur === 'sek' ? 'M kr' : 'M'; return (pre ? s : '') + n + u;
+}
+const nice = x => { const p = 10 ** Math.floor(Math.log10(Math.max(x, 1))), m = x / p; return p * (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10); };
+function offer(o) { // v = riktpris, max = reglagets slut, cap = så mycket du har råd med, ask = det säljaren begär
+  const R = ofR(), cap = o.cap ?? Infinity, big = Math.max(o.v, o.val) * R >= 1e6, top = Math.max(Math.min(cap, o.max), 1 / R); OF = { cap, big, top, min: o.min ?? Math.min(top, o.v * .25), st: nice(Math.max(o.v, top * .2) * R * .03), z: o.min === 0 };
+  V.of = E.clamp(o.val, 0, cap); if (V.of !== o.val || V.ofp !== o.key) { const k = Math.round(V.of * R / OF.st * 4) * OF.st / 4 / R; if (k > 0 && k <= cap && V.ofp !== o.key) V.of = k; } V.ofp = o.key;
+  return `<div class="mt ofx"><label for="ofn">${o.lab} (${big ? t('p.mill', curS()) : curS()})</label><div class="ofr"><button class="btn g" data-a="nud" data-v="-1" aria-label="${t('p.less')}">−</button><input type="text" id="ofn" inputmode="${big ? 'decimal' : 'numeric'}" autocomplete="off" enterkeyhint="send" value="${ofTxt()}"><button class="btn g" data-a="nud" data-v="1" aria-label="${t('p.moreb')}">+</button></div>
+  <input type="range" id="of" aria-label="${o.lab}" min="${OF.min}" max="${top}" step="any" value="${V.of}"><p class="sm mut" id="ofc">${cap < 1e9 ? t('p.cap', monX(cap)) : ''}</p>
+  <div class="row wrap mt2">${o.ask && o.ask <= cap ? `<button class="btn g s" data-a="ofs" data-v="${o.ask}">${t('p.match', mon(o.ask))}</button>` : ''}<button class="btn grow" id="ofb" data-a="${o.a}" data-v="${o.id}" ${V.of > 0 || OF.z ? '' : 'disabled'}><span id="ofv">${t('p.sendm', monX(V.of))}</span></button></div></div>`;
+}
+const ofTxt = () => { const c = V.of * ofR(); return OF.big ? trim0(dec(c / 1e6, 3)) : Math.round(c).toLocaleString(loc(), { useGrouping: true }); };
+function ofShow(from) { // uppdatera allt utom det fält som spelaren just nu ändrar
+  if (!$('#of')) return; if (from !== 'ofn') $('#ofn').value = ofTxt(); if (from !== 'of') $('#of').value = V.of; $('#ofv').textContent = t('p.sendm', monX(V.of)); $('#ofb').disabled = !(V.of > 0 || OF.z);
+}
+const ofOver = y => { const c = $('#ofc'); if (c) { c.classList.toggle('dn', y); c.classList.toggle('mut', !y); } };
+function ofSet(v, from) { const y = v > OF.cap + 1e-9; V.of = E.clamp(v, 0, OF.cap); ofOver(y); ofShow(from); }
+function ofNudge(d) { const R = ofR(), s = OF.st, c = V.of * R / s; ofSet((d > 0 ? Math.floor(c + 1.0001) : Math.max(0, Math.ceil(c - 1.0001))) * s / R); }
+function ofInput(x) {
+  if (!OF) return; const R = ofR(); if (x.id === 'of') { const v = +x.value, k = Math.round(v * R / OF.st * 2) * OF.st / 2 / R; ofSet(v >= OF.top * .9999 ? OF.top : Math.max(Math.min(OF.min, v), Math.min(k, OF.top)), 'of'); }
+  if (x.id === 'ofn') { let n; if (OF.big) { const s = x.value.replace(/[^\d.,]/g, '').replace(',', '.'); n = parseFloat(s) || 0; if (n >= 1e4) n /= 1e6; n *= 1e6; } else n = +x.value.replace(/\D/g, '') || 0; ofSet(n / R, 'ofn'); } // den som skriver ut alla nollor blir också förstådd
+}
+document.addEventListener('focusout', e => { if (e.target.id === 'ofn' && OF) ofShow(); });
 Object.assign(A6, { cs: v => { V.cs = v; render(); }, cqr: v => { V.cqr = +v; render(); }, cqd: v => { V.cqd = +v; render(); } });
 
 /* Gränssnitt */
@@ -17161,7 +17199,7 @@ const LANGS = { en: ['English', 'en-GB', 0], es: ['Español', 'es-ES', 1], sv: [
 const t = (k, ...a) => { const s = I18[k] ? I18[k][li()] : k; return a.length ? s.replace(/\{(\d)(?:#([^#}]*)#([^}]*))?\}/g, (_, i, o, m) => m === undefined ? a[i] ?? '' : +a[i] === 1 ? o : m) : s; };
 const has = k => k in I18;
 // Texter från motorn: ['nyckel', argument…] där argumenten kan vara egna texter eller belopp
-const tr = x => Array.isArray(x) ? t(x[0], ...x.slice(1).map(tr)) : x && x.m !== undefined ? mon(x.m) : x;
+const tr = x => Array.isArray(x) ? t(x[0], ...x.slice(1).map(tr)) : x && x.m !== undefined ? (x.x ? monX : mon)(x.m) : x;
 const dec = (v, n = 1) => { const s = Number(v).toFixed(n); return SET.lang === 'en' ? s : s.replace('.', ','); }, trim0 = s => s.replace(/([.,]\d*?)0+$/, '$1').replace(/[.,]$/, '');
 const CUR = { gbp: ['£', 1], eur: ['€', 1.15], usd: ['$', 1.33], sek: ['kr', 12.7] };
 function mon(v) { // belopp i miljoner pund, räknas om till vald valuta
@@ -17609,7 +17647,6 @@ function closeM(r) { document.querySelectorAll('.ov').forEach(x => x.remove()); 
 const XB = () => `<button class="cx" data-a="cl" aria-label="${t('u.close')}">${ico('x')}</button>`;
 const pcard = p => { const c = C(p.c); return `<div class="pc" style="background:${c.c1};color:${on(c.c1)};border-bottom:6px solid ${c.c2}">${shirt(c)}<div style="padding-bottom:16px"><h2>${esc(p.n)}</h2><p>${posl(p.pos)}${p.alt.length ? ` (${p.alt.map(a => t('ps.' + a)).join(', ')})` : ''}</p><p>${flag(c.cc)} ${esc(c.n)}, ${esc(lgc(p.c))}</p><p>${nat(p.nat)}, ${t('u.yrs', E.age(p, G))}</p><div class="mt2">${rt(p.o)}</div></div></div>`; };
 const chat = l => `<div class="chat" aria-live="polite">${l.map(([w, , x]) => `<p class="${w === 1 ? 'u' : w === 2 ? 'q' : ''}">${esc(tr(x))}</p>`).join('')}</div>`;
-const offer = (v, mx, val, a, id, lab) => { const mn = v < .5 ? .01 : v < 1 ? .05 : Math.max(.1, Math.round(v * 4) / 10), st = mx > 60 ? 1 : mx > 15 ? .5 : mx > 2 ? .1 : mx > .6 ? .05 : .01; return `<div class="mt"><label for="of">${lab}: <b class="d" id="ofv" style="font-size:34px">${mon(val)}</b></label><input type="range" id="of" min="${mn}" max="${Math.max(mn, mx)}" step="${st}" value="${val}"><div class="row wrap"><button class="btn g s" data-a="nud" data-v="-1" aria-label="−">−</button><button class="btn g s" data-a="nud" data-v="1" aria-label="+">+</button><button class="btn grow" data-a="${a}" data-v="${id}">${t('p.send')}</button></div></div>`; };
 const pati = (p, f) => `<div class="row sm mt2"><span style="width:84px">${t('p.pat')}</span><span class="grow">${bar(E.clamp(f ? 4 : p / 6.3 * 100, 4, 100), 25, 50)}</span></div>`;
 function mPlayer(id) {
   const p = P(id); if (!p) return; V.mo = ['pl', id]; const mine = p.c === G.u, w = G.phase === 'window'; let act = '';
@@ -17619,7 +17656,7 @@ function mPlayer(id) {
     if (d && d.s === 'done') act += `<p>${t('p.yours')}</p>`; else if (i < 35 && !(d && d.s === 'fee')) act += `<p class="mut">${p.left === G.y ? t('p.sold') : t('p.nope', esc(last(p.n)), esc(me().n))}</p>`;
     else if (d && d.s === 'off') act += chat(d.log) + `<p class="dn">${t('p.over')}</p>`;
     else if (d && d.s === 'fee') act += feeSec(p, d);
-    else { const v = E.value(p, G); act += (d ? chat(d.log) + pati(d.pat, d.fin) : '') + (G.bud < v * .4 ? `<p class="dn">${t('p.poor')}</p>` : offer(v, Math.min(G.bud, Math.max(v * 3, d ? d.ask * 1.1 : 0)), E.rn(Math.min(G.bud, d ? V.of && V.ofp === id ? V.of : v : v)), 'off', id, t('p.bid'))); } }
+    else { const v = E.value(p, G); act += (d ? chat(d.log) + pati(d.pat, d.fin) : '') + (G.bud < v * .4 ? `<p class="dn">${t('p.poor')}</p>` : offer({ v, max: Math.max(v * 3, d ? d.ask * 1.1 : 0), cap: G.bud, val: d && V.of && V.ofp === id ? V.of : Math.min(G.bud, v), key: id, a: 'off', id, lab: t('p.bid'), ask: d && d.s === 'neg' ? d.ask : d && d.fin ? d.ask : 0 })); } }
   }
   if (!mine && G.phase !== 'draft') act += `<div class="row wrap mt"><button class="btn g s" data-a="wat" data-v="${id}">${G.watch.includes(id) ? `<span class="stf">${ico('star')}</span>${t('p.unw')}` : ico('star') + t('p.wat')}</button></div>`;
   if (!mine && p.ln && p.ln.o === G.u) act = lentInfo(p); if (mine) act = p.ln ? lnInfo(p) : `<div class="row wrap mt">${w ? `${E.isFree(G, p) ? '' : `<button class="btn s ${G.win.list.includes(id) ? '' : 'k'}" data-a="list" data-v="${id}">${t(G.win.list.includes(id) ? 'p.unl' : 'p.list')}</button>`}<button class="btn g s" data-a="rel" data-v="${id}">${t('p.rel')}</button>${V.ou === id || E.outTalk(G, p) ? '' : `<button class="btn g s" data-a="oask" data-v="${id}">${t('lo.out')}</button>`}` : ''}</div>${mine && !p.ln && E.isFree(G, p) ? `<p class="sm mut mt2">${t('fr.own')}</p>` : ''}${w && (V.ou === id || E.outTalk(G, p)) ? outSec(p) : ''}`;
@@ -17630,7 +17667,7 @@ function mPlayer(id) {
 function mBid(id) {
   const b = G.win.bids.find(x => x.id == id), p = P(b.p); V.mo = ['bid', id]; const op = b.s === 'open';
   modal(XB() + `<div class="bd"><h2 style="padding-right:40px">${t('b.t', esc(b.by), esc(b.n))}</h2><div class="kv mt"><div><b>${mon(b.of)}</b>${t('b.lastb')}</div><div><b>${mon(b.v)}</b>${t('u.mv')}</div>${p && op ? `<div><b>${dec(E.r10(p.o))}</b>${t('b.rat', E.age(p, G))}</div>` : ''}</div>${op ? `<p class="mt2">${b.am > 62 ? `<b class="dn">${t('b.wants', esc(last(b.n)))}</b>` : t(b.am > 40 ? 'b.open2' : 'b.stay')}</p>` : ''}<div class="mt">${chat(b.log)}</div>
-  ${op ? `${pati(b.pat, b.fin)}<div class="row wrap mt"><button class="btn" data-a="bok" data-v="${id}">${t('b.sell', mon(b.of))}</button><button class="btn g s" data-a="bno" data-v="${id}">${t('b.rej')}</button></div>${b.fin || b.deal ? '' : offer(b.v, Math.max(b.v * 2.2, b.of * 1.6), E.rn(V.of && V.ofp === 'b' + id ? V.of : b.of * 1.15), 'bct', id, t('b.more'))}<p class="sm mut mt2">${t('b.85')}</p>` : `<p class="mt"><b>${t('bs.' + b.s)}.</b></p>`}</div>`);
+  ${op ? `${pati(b.pat, b.fin)}<div class="row wrap mt"><button class="btn" data-a="bok" data-v="${id}">${t('b.sell', mon(b.of))}</button><button class="btn g s" data-a="bno" data-v="${id}">${t('b.rej')}</button></div>${b.fin || b.deal ? '' : offer({ v: b.v, max: Math.max(b.v * 2.2, b.of * 1.6), val: V.of && V.ofp === 'b' + id ? V.of : b.of * 1.15, key: 'b' + id, a: 'bct', id, lab: t('b.more') })}<p class="sm mut mt2">${t('b.85')}</p>` : `<p class="mt"><b>${t('bs.' + b.s)}.</b></p>`}</div>`);
 }
 const ask = (h, x, a, l, cls = '') => SET.conf ? modal(`<div class="bd"><h2>${esc(h)}</h2><p class="mt2">${esc(x)}</p><div class="row wrap mt"><button class="btn ${cls}" data-a="${a}">${l}</button><button class="btn g s" data-a="cl">${t('u.cancel')}</button></div></div>`) : A[a]();
 
@@ -17669,10 +17706,10 @@ const A = {
   summer: () => { delete G.offers; me().tac.pref = null; E.openWindow(G); V.ms = 'bud'; V.lk = null; save(); go('game', 'hem'); }, job: v => { E.takeJob(G, v); me().tac.pref = null; G.offers = []; save(); render(); window.scrollTo(0, 0); },
   week: () => { const o = G.win.bids.filter(b => b.s === 'open').length, l = G.win.wk === E.winN(G), m = E.mid(G); if (o || l) ask(t(l ? 'q.close' : 'q.week'), `${o ? t('q.un', o) + ' ' : ''}${l ? t(m || !SET.mid ? 'q.closed' : 'q.closem') : ''}`, 'week2', t(l ? m ? 'h.sea2' : 'u.start' : 'm.nextw')); else A.week2(); },
   week2: () => { closeM(); E.nextWeek(G); V.lk = null; save(); if (G.phase === 'season') go('game', 'hem'); else { render(); const n = G.win.bids.filter(b => b.s === 'open').length; toast(t(n ? 'm.wkn' : 'm.wk0', G.win.wk, n)); } },
-  bid: v => { V.of = 0; mBid(v); }, bok: v => { const b = G.win.bids.find(x => x.id == v), e = E.bidAccept(G, b); if (e) return toast(e); snd('cash'); save(); mBid(v); toast(t('b.done', b.n, mon(b.of))); }, bno: v => { E.bidReject(G, G.win.bids.find(x => x.id == v)); save(); mBid(v); }, bct: v => { const b = G.win.bids.find(x => x.id == v); V.of = +$('#of').value; V.ofp = 'b' + v; const e = E.bidCounter(G, b, V.of); if (e) toast(e); save(); mBid(v); },
-  off: v => { V.of = +$('#of').value; V.ofp = +v; const e = E.buyOffer(G, P(v), V.of); if (e) toast(e); save(); mPlayer(+v); }, done: v => { const p = P(v), e = E.buyDone(G, p, V.spl); if (e) return toast(e); snd('cash'); save(); mPlayer(+v); toast(t('p.done', p.n, me().n)); },
+  bid: v => { V.of = 0; mBid(v); }, bok: v => { const b = G.win.bids.find(x => x.id == v), e = E.bidAccept(G, b); if (e) return toast(e); snd('cash'); save(); mBid(v); toast(t('b.done', b.n, mon(b.of))); }, bno: v => { E.bidReject(G, G.win.bids.find(x => x.id == v)); save(); mBid(v); }, bct: v => { const b = G.win.bids.find(x => x.id == v); const e = E.bidCounter(G, b, V.of); if (e) toast(e); save(); mBid(v); },
+  off: v => { const e = E.buyOffer(G, P(v), V.of); if (e) toast(e); save(); mPlayer(+v); }, done: v => { const p = P(v), e = E.buyDone(G, p, V.spl); if (e) return toast(e); snd('cash'); save(); mPlayer(+v); toast(t('p.done', p.n, me().n)); },
   wat: v => { const l = G.watch, i = l.indexOf(+v); i < 0 ? l.push(+v) : l.splice(i, 1); save(); mPlayer(+v); toast(t(i < 0 ? 'p.wadd' : 'p.wrem')); },
-  nud: v => { const r = $('#of'); v > 0 ? r.stepUp() : r.stepDown(); $('#ofv').textContent = mon(+r.value); }, list: v => { const l = G.win.list, i = l.indexOf(+v); i < 0 ? l.push(+v) : l.splice(i, 1); save(); mPlayer(+v); toast(t(i < 0 ? 'p.ladd' : 'p.lrem')); },
+  nud: v => ofNudge(+v), ofs: v => ofSet(+v), list: v => { const l = G.win.list, i = l.indexOf(+v); i < 0 ? l.push(+v) : l.splice(i, 1); save(); mPlayer(+v); toast(t(i < 0 ? 'p.ladd' : 'p.lrem')); },
   rel: v => { V.rl = +v; ask(t('q.rel', P(v).n), t('q.reld'), 'rel2', t('p.rel'), 'red'); }, rel2: () => { const e = E.release(G, P(V.rl)); closeM(); if (e) toast(e); save(); render(); },
   exp: async () => { try { const s = await pack(E.dump(G)); try { await navigator.clipboard.writeText(s); toast(t('k.copied')); } catch (e) { modal(XB() + `<div class="bd"><h2>${t('k.code')}</h2><p class="mt2">${t('k.coded')}</p><textarea id="code" rows="7" readonly class="mt">${s}</textarea></div>`); $('#code').select(); } } catch (e) { toast(t('k.nocode')); } },
   imp: () => modal(XB() + `<div class="bd"><h2>${t('u.imp')}</h2><p class="mt2">${t('k.paste')}</p><textarea id="code" rows="6" class="mt"></textarea><button class="btn mt" data-a="imp2">${t('k.load')}</button></div>`),
@@ -17692,9 +17729,9 @@ document.addEventListener('click', e => {
   dbl = n - CK.t < 500 && (e.detail ? Math.hypot(e.clientX - CK.x, e.clientY - CK.y) < 16 : k === CK.k); CK = { t: dbl ? 0 : n, x: e.clientX, y: e.clientY, k };
   if (a.startsWith('sv:')) { snd('click'); setV(a.slice(3), b.dataset.v); return render(); } if (!A[a]) return; if (a !== 'stest') snd('click'); A[a](b.dataset.v);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.ov')) closeM(1); if (e.key === ' ' && e.target === document.body) { if (V.scr === 'show') { e.preventDefault(); A.shh(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ofn') { e.preventDefault(); const b = $('#ofb'); if (!b.disabled) b.click(); return; } if (e.key === 'Escape' && $('.ov')) closeM(1); if (e.key === ' ' && e.target === document.body) { if (V.scr === 'show') { e.preventDefault(); A.shh(); } } });
 document.addEventListener('input', e => {
-  const x = e.target, d = x.dataset; if (x.id === 'of') $('#ofv').textContent = mon(+x.value);
+  const x = e.target, d = x.dataset; ofInput(x);
   bInput(x, d); fInput(x);
   if (d.f) { V.f[d.f] = x.value; V.mn = 0; clearTimeout(V.ft); V.ft = setTimeout(() => { const id = x.id, s = x.selectionStart; render(); const n = document.getElementById(id); if (n && id === 'f-q') { n.focus(); try { n.setSelectionRange(s, s); } catch (z) { } } }, d.f === 'q' ? 220 : 0); }
   if (d.s) { V[d.s] = x.value; V.mn = 0; render(); } if (d.au) { M.auto = x.checked ? 1 : 0; } if (d.set) { setV(d.set, x.type === 'checkbox' ? (x.checked ? 1 : 0) : x.value); if (d.set === 'vol') $('#volv').textContent = x.value; }
